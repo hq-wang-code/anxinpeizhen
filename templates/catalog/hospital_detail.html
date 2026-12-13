@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% import "macros.html" as m %}
+{% block title %}{{ hospital.full_name }} · 安心陪诊{% endblock %}
+{% block content %}
+<div class="breadcrumb">
+  <a href="{{ url('home') }}">首页</a><span class="sep">/</span>
+  <a href="{{ url('hospital_list') }}">选择院区</a><span class="sep">/</span>{{ hospital.full_name }}
+</div>
+
+<div class="page-head">
+  <div>
+    <h1>{{ hospital.cover_emoji }} {{ hospital.full_name }}</h1>
+    <p class="ph-sub">{{ hospital.address }} · 平均等待约 {{ hospital.avg_wait_minutes }} 分钟（平台历史订单口径）</p>
+  </div>
+  <a class="btn primary" href="{{ url('slot_select', hospital_id=hospital.id) }}">选择档期</a>
+</div>
+
+<div class="two-col" style="margin-top: 16px;">
+  <div class="panel">
+    <div class="panel-head"><h2>科室与楼层指引</h2></div>
+    <div class="panel-body">
+      <div class="row">
+        {% for d in hospital.departments %}<span class="badge badge-blue">{{ d }}</span>{% endfor %}
+      </div>
+      <p class="muted" style="margin-top: 12px;">陪诊师到场后按就诊流程带路至科室、检查室、缴费窗口与自助机，关键节点打卡留痕。</p>
+    </div>
+  </div>
+  <div class="panel">
+    <div class="panel-head"><h2>就诊注意事项</h2></div>
+    <div class="panel-body prose">
+      <p>{{ hospital.notice }}</p>
+    </div>
+  </div>
+</div>
+
+<div class="panel" style="margin-top: 16px;">
+  <div class="panel-head"><h2>可预约时段</h2><span class="panel-sub">未来 7 天，剩余名额实时可见</span></div>
+  <div class="panel-body tight">
+    <div class="app-table-wrap">
+      <table class="app-table">
+        <thead><tr><th>日期</th><th>时段</th><th>总名额</th><th>剩余</th><th>标识</th><th></th></tr></thead>
+        <tbody>
+          {% for s in slots %}
+          <tr>
+            <td class="t-strong">{{ s.date }}</td>
+            <td>{{ s.period_label }}</td>
+            <td>{{ s.total_quota }}</td>
+            <td>{{ s.remaining }}</td>
+            <td>{% if s.urgent %}<span class="badge badge-amber">加急</span>{% else %}<span class="badge badge-gray">常规</span>{% endif %}</td>
+            <td>
+              <a class="btn soft sm" href="{{ url('slot_select', hospital_id=hospital.id) }}?service={{ services[0].id if services else '' }}&date={{ s.date }}">预约此档</a>
+            </td>
+          </tr>
+          {% else %}
+          <tr><td colspan="6">{{ m.empty('近期暂无可预约时段') }}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<div class="panel" style="margin-top: 16px;">
+  <div class="panel-head"><h2>熟悉本院区的陪诊师</h2><a class="panel-link" href="{{ url('companion_list') }}?hospital={{ hospital.id }}">查看全部 →</a></div>
+  <div class="panel-body">
+    <div class="card-grid">
+      {% for c in companions %}
+      <a class="entity-card" href="{{ url('companion_detail', pk=c.id) }}">
+        <div class="ec-head">
+          {{ m.avatar(c.real_name, c.avatar_color, 40) }}
+          <div><div class="ec-title">{{ c.real_name }}</div><div class="ec-sub">已核验 · 评分 {{ c.service_rating }}</div></div>
+        </div>
+        <div class="ec-meta">{% for t in c.specialties %}<span class="badge badge-orange">{{ t }}</span>{% endfor %}</div>
+        <div class="ec-desc">完成 {{ c.completed_orders }} 单</div>
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}

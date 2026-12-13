@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% import "macros.html" as m %}
+{% block title %}运营总览 · 安心陪诊{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>运营总览</h1>
+    <p class="ph-sub">指标口径统一由 ops.metrics 计算，后台、大屏、JSON 与报表同源。</p>
+  </div>
+  <a class="btn ghost" href="{{ url('dashboard') }}">进入数据大屏 ↗</a>
+</div>
+
+{% include "partials/ops_nav.html" %}
+
+<div class="kpi-grid">
+  <div class="kpi"><div class="kpi-label">今日订单量</div><div class="kpi-num accent">{{ metrics.today_orders }}</div><div class="kpi-foot">{{ metrics.paid_count }} 单已支付</div></div>
+  <div class="kpi"><div class="kpi-label">完成率</div><div class="kpi-num">{{ metrics.completion_rate }}%</div><div class="kpi-foot">已完成 {{ metrics.completed_count }} 单</div></div>
+  <div class="kpi"><div class="kpi-label">平均接单时长</div><div class="kpi-num">{{ metrics.avg_accept_minutes }} 分</div><div class="kpi-foot">支付到接单中位数</div></div>
+  <div class="kpi"><div class="kpi-label">平台佣金收入</div><div class="kpi-num accent">{{ metrics.revenue.commission|currency }}</div><div class="kpi-foot">结算口径合计</div></div>
+</div>
+
+<div class="three-col" style="margin-top: 16px;">
+  <div class="panel"><div class="panel-body"><div class="kpi-label">待处理风险工单</div><div class="kpi-num" style="color: var(--red);">{{ risk_open }}</div><a class="panel-link" href="{{ url('ops_risk') }}">去处置 →</a></div></div>
+  <div class="panel"><div class="panel-body"><div class="kpi-label">待审核陪诊师</div><div class="kpi-num" style="color: var(--amber);">{{ pending_companions }}</div><a class="panel-link" href="{{ url('ops_qualifications') }}">去审核 →</a></div></div>
+  <div class="panel"><div class="panel-body"><div class="kpi-label">待处理投诉</div><div class="kpi-num" style="color: var(--orange-deep);">{{ complaints_open }}</div><a class="panel-link" href="{{ url('ops_complaints') }}">去处理 →</a></div></div>
+</div>
+
+<div class="two-col" style="margin-top: 16px;">
+  <div class="panel">
+    <div class="panel-head"><h2>最近订单</h2><a class="panel-link" href="{{ url('ops_orders') }}">全量订单 →</a></div>
+    <div class="panel-body tight">
+      <div class="app-table-wrap">
+        <table class="app-table">
+          <thead><tr><th>订单号</th><th>院区</th><th>金额</th><th>状态</th></tr></thead>
+          <tbody>
+            {% for o in metrics.recent_orders %}
+            <tr>
+              <td class="t-strong"><a href="{{ url('ops_order_detail', pk=o.id) }}">{{ o.order_no }}</a></td>
+              <td class="t-muted">{{ o.hospital.campus }}</td>
+              <td>{{ o.total_amount|currency }}</td>
+              <td>{{ m.status_pill(o.status, status_meta) }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-head"><h2>收入构成</h2></div>
+    <div class="panel-body">
+      <div class="kv"><span class="k">服务费合计</span><span class="v">{{ metrics.revenue.gross|currency }}</span></div>
+      <div class="kv"><span class="k">平台佣金</span><span class="v">{{ metrics.revenue.commission|currency }}</span></div>
+      <div class="kv"><span class="k">陪诊师结算</span><span class="v">{{ metrics.revenue.net|currency }}</span></div>
+      <div class="kv"><span class="k">公益沉淀</span><span class="v">{{ metrics.revenue.welfare_fund|currency }}</span></div>
+      <div class="kv"><span class="k">公益名额使用率</span><span class="v">{{ metrics.welfare_usage }}%</span></div>
+    </div>
+  </div>
+</div>
+{% endblock %}

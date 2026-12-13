@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% import "macros.html" as m %}
+{% block title %}合作机构 · 安心陪诊{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>合作机构</h1>
+    <p class="ph-sub">养老院、保险公司、体检与社区等 B 端合作建档。</p>
+  </div>
+</div>
+
+{% include "partials/ops_nav.html" %}
+
+<div class="panel">
+  <div class="panel-body tight">
+    <div class="app-table-wrap">
+      <table class="app-table">
+        <thead><tr><th>机构</th><th>类型</th><th>合作形式</th><th>平台收益</th><th>对方收益</th><th>状态</th><th>联系人</th></tr></thead>
+        <tbody>
+          {% for p in partners %}
+          <tr>
+            <td class="t-strong">{{ p.name }}</td>
+            <td><span class="badge badge-blue">{{ p.partner_type }}</span></td>
+            <td class="t-muted">{{ p.cooperation_form }}</td>
+            <td class="t-muted">{{ p.platform_benefit }}</td>
+            <td class="t-muted">{{ p.partner_benefit }}</td>
+            <td><span class="badge badge-gray">{{ p.status }}</span></td>
+            <td class="t-muted">{{ p.contact }}</td>
+          </tr>
+          {% else %}
+          <tr><td colspan="7">{{ m.empty('暂无合作机构') }}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+{% import "macros.html" as m %}
+{% block title %}公益专区 · 安心陪诊{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>公益专区</h1>
+    <p class="ph-sub">社区核验资格，平台匹配志愿陪诊师；公益订单不抽成，服务同标准流程。</p>
+  </div>
+</div>
+
+<div class="welfare-hero" style="margin-top: 12px;">
+  <div class="row between">
+    <div>
+      <h2 style="font-size: 16px;">可核验、可留痕、可持续</h2>
+      <p class="ink-2" style="margin: 6px 0 0;">每完成一定数量的付费订单沉淀 1 个公益名额，名额发放、核销与结余单独记录、公示可查。</p>
+    </div>
+    <span class="badge badge-green">公益不抽成</span>
+  </div>
+</div>
+
+<div class="panel" style="margin-top: 16px;">
+  <div class="panel-head"><h2>名额批次台账</h2></div>
+  <div class="panel-body tight">
+    <div class="app-table-wrap">
+      <table class="app-table">
+        <thead><tr><th>批次</th><th>可用院区</th><th>来源</th><th>发放</th><th>核销</th><th>使用率</th><th>状态</th></tr></thead>
+        <tbody>
+          {% for w in batches %}
+          <tr>
+            <td class="t-strong">{{ w.batch_name }}</td>
+            <td>{{ w.hospital.full_name }}</td>
+            <td class="t-muted">{{ w.community }}</td>
+            <td>{{ w.total_quota }}</td>
+            <td>{{ w.used_quota }}</td>
+            <td>
+              <div class="progress" style="max-width: 120px;"><span style="width: {{ w.usage_rate }}%;"></span></div>
+              <span class="t-muted">{{ w.usage_rate }}%</span>
+            </td>
+            <td>{% if w.status == 'open' %}<span class="badge badge-green">开放申请</span>{% else %}<span class="badge badge-gray">已结束</span>{% endif %}</td>
+          </tr>
+          {% else %}
+          <tr><td colspan="7">{{ m.empty('暂无名额批次') }}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<div class="two-col" style="margin-top: 16px;">
+  <div class="panel">
+    <div class="panel-head"><h2>申请公益名额</h2></div>
+    <div class="panel-body">
+      {% if current_role == 'customer' or not current_role %}
+      <form method="post" action="{{ url('welfare_index') }}" data-once>
+        {{ csrf_input }}
+        <div class="form-row">
+          <label>选择批次</label>
+          <select class="input" name="welfare_id">
+            {% for w in batches %}{% if w.status == 'open' %}<option value="{{ w.id }}">{{ w.batch_name }}（{{ w.hospital.campus }}）</option>{% endif %}{% endfor %}
+          </select>
+        </div>
+        <div class="form-row">
+          <label>就诊人</label>
+          <select class="input" name="patient_id">
+            {% for p in patients %}<option value="{{ p.id }}">{{ p.name }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="form-row">
+          <label>社区凭证号</label>
+          <input class="input" type="text" name="credential_no" placeholder="由社区/民政发放的凭证编号">
+        </div>
+        <button class="btn primary block" type="submit">提交申请</button>
+        <div class="form-hint">资格由社区或民政线下核验，平台仅匹配与回传记录。</div>
+      </form>
+      {% else %}
+      <p class="muted">当前角色为{{ '陪诊师' if current_role == 'companion' else '管理员' }}，公益申请由就诊用户发起。</p>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-head"><h2>我的申请与进度</h2></div>
+    <div class="panel-body tight">
+      <div class="app-table-wrap">
+        <table class="app-table">
+          <thead><tr><th>批次</th><th>凭证号</th><th>核验</th><th>核销</th></tr></thead>
+          <tbody>
+            {% for a in applications %}
+            <tr>
+              <td class="t-strong">{{ a.welfare.batch_name }}</td>
+              <td class="t-muted">{{ a.credential_no or '—' }}</td>
+              <td>
+                {% if a.verify_status == 'verified' %}<span class="badge badge-green">核验通过</span>
+                {% elif a.verify_status == 'rejected' %}<span class="badge badge-amber">未通过</span>
+                {% else %}<span class="badge badge-gray">待核验</span>{% endif %}
+              </td>
+              <td>{{ a.use_status }}</td>
+            </tr>
+            {% else %}
+            <tr><td colspan="4">{{ m.empty('暂无申请记录') }}</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

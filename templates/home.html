@@ -1,0 +1,276 @@
+{% extends "base.html" %}
+{% import "macros.html" as m %}
+{% block title %}安心陪诊 · 预约核验陪诊师，协助挂号排队取报告{% endblock %}
+{% block content %}
+<section class="hero">
+  <div class="hero-top">
+    <div>
+      <h1>
+        安心陪诊
+        <span class="tag">生活服务类 · 非医疗服务</span>
+        <span class="greet">{{ greeting }}</span>
+      </h1>
+      <p class="hero-lead">预约经过核验的陪诊师，协助挂号、排队、取报告与医嘱转述。费用、进度、评价全程可查。</p>
+    </div>
+    <div class="hero-actions">
+      <a class="btn primary" href="#quick">＋ 新建预约</a>
+      <a class="btn ghost" href="{{ url('order_list') }}">我的订单</a>
+    </div>
+  </div>
+</section>
+
+<div class="notice-box">
+  说明：平台仅提供生活服务类就医辅助（挂号协助、院内引导、排队陪同、单据交接、如实转述），不构成医疗服务。
+  可查看 <a href="{{ url('services') }}">服务与价格</a> 与 <a href="{{ url('services') }}#redline">红钱禁止清单</a>，
+  或了解 <a href="{{ url('about') }}">合规与边界</a>。
+</div>
+
+<div class="stat-grid">
+  <div class="stat-card">
+    <div class="stat-label">今日订单量</div>
+    <div class="stat-num accent">{{ metrics.today_orders }}</div>
+    <div class="stat-foot">当日支付订单数</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">待接单</div>
+    <div class="stat-num">{{ metrics.pending_orders }}</div>
+    <div class="stat-foot">等待陪诊师接单</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">完成率</div>
+    <div class="stat-num">{{ metrics.completion_rate }}%</div>
+    <div class="stat-foot">已完成 / 已支付</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">可约时段</div>
+    <div class="stat-num">{{ metrics.available_slots }}</div>
+    <div class="stat-foot">未来 7 天有余量时段</div>
+  </div>
+</div>
+
+<div class="home-layout">
+  <div class="home-main">
+    <div class="panel">
+      <div class="panel-head">
+        <h2>服务与参考价格</h2>
+        <a class="panel-link" href="{{ url('services') }}">查看全部服务 →</a>
+      </div>
+      <div class="panel-body">
+        <div class="price-grid">
+          {% for s in paid_services %}
+          <a class="price-card" href="{{ url('hospital_list') }}">
+            <div class="pc-name">{{ s.name }}</div>
+            <div class="pc-price">{{ s.base_price|currency }} <small>起</small></div>
+            <div class="pc-dur">{{ s.duration_desc }}</div>
+          </a>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head">
+        <h2>服务与价格表</h2>
+        <span class="panel-sub">价格由平台公示，下单页逐项展示</span>
+      </div>
+      <div class="panel-body tight">
+        <div class="app-table-wrap">
+          <table class="app-table">
+            <thead>
+              <tr><th>服务类型</th><th>服务时长</th><th>参考价格</th><th>包含内容</th><th></th></tr>
+            </thead>
+            <tbody>
+              {% for s in services %}
+              <tr>
+                <td class="t-strong">{{ s.name }}
+                  {% if s.is_welfare %}<span class="badge badge-green">公益</span>{% endif %}
+                </td>
+                <td>{{ s.duration_desc }}</td>
+                <td>{{ s.base_price|currency }}{% if s.is_welfare %}<span class="t-muted"> · 社区核验</span>{% endif %}</td>
+                <td class="t-muted">{{ s.includes|join('、') }}</td>
+                <td><a class="btn soft sm" href="{{ url('hospital_list') }}">去预约</a></td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head">
+        <h2>可预约院区</h2>
+        <a class="panel-link" href="{{ url('hospital_list') }}">全部院区 →</a>
+      </div>
+      <div class="panel-body tight">
+        <div class="app-table-wrap">
+          <table class="app-table">
+            <thead>
+              <tr><th>院区</th><th>地址</th><th>科室</th><th>平均等待（平台口径）</th><th></th></tr>
+            </thead>
+            <tbody>
+              {% for h in hospitals %}
+              <tr>
+                <td class="t-strong">{{ h.cover_emoji }} {{ h.full_name }}</td>
+                <td class="t-muted">{{ h.address }}</td>
+                <td class="t-muted">{{ h.departments[:4]|join('、') }}</td>
+                <td>约 {{ h.avg_wait_minutes }} 分钟</td>
+                <td><a class="btn soft sm" href="{{ url('hospital_detail', pk=h.id) }}">查看</a></td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head">
+        <h2>推荐陪诊师</h2>
+        <a class="panel-link" href="{{ url('companion_list') }}">全部陪诊师 →</a>
+      </div>
+      <div class="panel-body tight">
+        <div class="app-table-wrap">
+          <table class="app-table">
+            <thead>
+              <tr><th>陪诊师</th><th>评分</th><th>完成单量</th><th>专长</th><th></th></tr>
+            </thead>
+            <tbody>
+              {% for c in companions %}
+              <tr>
+                <td class="t-strong">
+                  {{ m.avatar(c.real_name, c.avatar_color, 28) }} {{ c.real_name }}
+                  <span class="badge badge-green">已核验</span>
+                </td>
+                <td>{{ m.stars(c.service_rating|round|int) }} {{ c.service_rating }}</td>
+                <td>{{ c.completed_orders }}</td>
+                <td class="t-muted">{{ c.specialties|join('、') }}</td>
+                <td><a class="btn soft sm" href="{{ url('companion_detail', pk=c.id) }}">档案</a></td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head"><h2>服务流程</h2><span class="panel-sub">从预约到确认，全程留痕</span></div>
+      <div class="panel-body">
+        <div class="steps">
+          <div class="step"><span class="step-no">1</span><div><div class="step-title">选院区与时段</div><div class="step-desc">按城市与院区筛选，查看可预约时段。</div></div></div>
+          <div class="step"><span class="step-no">2</span><div><div class="step-title">选陪诊师</div><div class="step-desc">查看已核验资质与评价，自主挑选。</div></div></div>
+          <div class="step"><span class="step-no">3</span><div><div class="step-title">确认并支付</div><div class="step-desc">费用逐项公示，确认后资金进入托管。</div></div></div>
+          <div class="step"><span class="step-no">4</span><div><div class="step-title">服务与确认</div><div class="step-desc">打卡留痕，服务完成后确认并评价。</div></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel faq">
+      <div class="panel-head"><h2>常见问题</h2></div>
+      <div class="panel-body">
+        <details open>
+          <summary>陪诊师会替我做医疗决定吗？</summary>
+          <div class="faq-a">不会。陪诊师只做流程辅助：协助挂号、带路、排队、取报告取药、如实转述医嘱。不判读检验结果、不给用药建议、不代替您选择治疗方案，也不签署任何医疗知情文书。</div>
+        </details>
+        <details>
+          <summary>下单前能看到哪些费用？</summary>
+          <div class="faq-a">确认页逐项列出服务费、可选短期意外险、院内代缴预算；院内检查与挂号费用由您自行向医院缴纳，平台不代收、不加价。</div>
+        </details>
+        <details>
+          <summary>服务过程中怎么查看进度？</summary>
+          <div class="faq-a">订单详情页提供状态机时间轴，到院打卡、挂号、候诊、检查、取报告取药与交接均有时间、操作人与凭证记录。</div>
+        </details>
+        <details>
+          <summary>公益名额如何申请？</summary>
+          <div class="faq-a">由社区或民政线下核验资格，平台负责匹配志愿陪诊师并回传服务记录。公益订单与付费订单同标准流程、同样留痕、同样可投诉。</div>
+        </details>
+      </div>
+    </div>
+  </div>
+
+  <aside class="home-aside">
+    <div class="panel side-widget" id="quick">
+      <div class="panel-head"><h3>快速预约</h3></div>
+      <div class="panel-body">
+        <form method="get" action="{{ url('slot_select_query') }}">
+          <div class="form-row">
+            <label>院区</label>
+            <select class="input" name="hospital" required>
+              {% for h in hospitals %}<option value="{{ h.id }}">{{ h.full_name }}</option>{% endfor %}
+            </select>
+          </div>
+          <div class="form-row">
+            <label>服务类型</label>
+            <select class="input" name="service">
+              {% for s in services %}{% if not s.is_welfare %}<option value="{{ s.id }}">{{ s.name }} · {{ s.base_price|currency }}</option>{% endif %}{% endfor %}
+            </select>
+          </div>
+          <div class="form-row">
+            <label>就诊日期</label>
+            <input class="input" type="date" name="date" min="{{ today }}" value="{{ today }}" required>
+          </div>
+          <button class="btn primary block" type="submit">查询档期</button>
+          <div class="form-hint">无需注册即可查询档期，登录仅在确认下单时需要。</div>
+        </form>
+      </div>
+    </div>
+
+    <div class="panel side-widget">
+      <div class="panel-head"><h3>我的订单</h3><a class="panel-link" href="{{ url('order_list') }}">全部</a></div>
+      <div class="panel-body">
+        {% if user.is_authenticated %}
+          {% if user_orders %}
+            {% for o in user_orders %}
+            <a class="mini-order" href="{{ url('order_detail', pk=o.id) }}">
+              <span class="mo-main"><span class="mo-title">{{ o.hospital.campus }} · {{ o.service_type.name }}</span><span class="mo-sub">{{ o.service_date }} {{ o.period_label }}</span></span>
+              {{ m.status_pill(o.status, status_meta) }}
+            </a>
+            {% endfor %}
+          {% else %}
+            <p class="muted">暂无订单，可从上方快速预约。</p>
+          {% endif %}
+        {% else %}
+          <p class="muted">登录后可查看订单进度。未登录也可先查询档期。</p>
+          <a class="btn soft block sm" href="{{ url('login') }}">登录 / 体验账号</a>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="panel side-widget">
+      <div class="panel-head"><h3>服务保障</h3></div>
+      <div class="panel-body">
+        <ul class="guarantee-list list-clean">
+          <li>资质四道核验：实名、无犯罪记录、健康证明、培训考核</li>
+          <li>费用下单前全量公示，资金平台托管</li>
+          <li>全链路留痕，异常可申诉可投诉</li>
+          <li>公益订单同样标准流程、同样留痕</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="panel side-widget">
+      <div class="panel-head"><h3>用户评价</h3></div>
+      <div class="panel-body">
+        {% for r in reviews %}
+        <div class="review-mini">
+          <div class="rm-head"><span>{{ r.order.customer.display_name if r.order else '用户' }}</span>{{ m.stars(r.score) }}</div>
+          <div class="rm-body">{{ r.content or '服务规范，全程留痕清晰。' }}</div>
+        </div>
+        {% else %}
+        <p class="muted">暂无评价。</p>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="panel side-widget">
+      <div class="panel-head"><h3>服务热线</h3></div>
+      <div class="panel-body">
+        <p><strong style="font-size: 18px; color: var(--orange-deep);">{{ hotline }}</strong></p>
+        <p class="muted">{{ service_hours }}</p>
+        <a class="btn ghost block sm" href="{{ url('about') }}">查看帮助与范围</a>
+      </div>
+    </div>
+  </aside>
+</div>
+{% endblock %}

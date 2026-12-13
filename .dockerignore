@@ -1,0 +1,17 @@
+.git
+.gitignore
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+data/
+dist/
+staticfiles/
+media/
+.libs/
+db.sqlite3
+.env
+docs/
+offline/
+*.zip

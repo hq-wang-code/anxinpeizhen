@@ -1,0 +1,14 @@
+{# 后台共用药丸导航 #}
+<div class="pill-nav">
+  <a class="{{ 'active' if ops_section == 'index' else '' }}" href="{{ url('ops_index') }}">总览</a>
+  <a class="{{ 'active' if ops_section == 'qualifications' else '' }}" href="{{ url('ops_qualifications') }}">资质审核</a>
+  <a class="{{ 'active' if ops_section == 'orders' else '' }}" href="{{ url('ops_orders') }}">全量订单</a>
+  <a class="{{ 'active' if ops_section == 'risk' else '' }}" href="{{ url('ops_risk') }}">风险工单</a>
+  <a class="{{ 'active' if ops_section == 'complaints' else '' }}" href="{{ url('ops_complaints') }}">投诉处理</a>
+  <a class="{{ 'active' if ops_section == 'welfare' else '' }}" href="{{ url('ops_welfare') }}">公益台账</a>
+  <a class="{{ 'active' if ops_section == 'partners' else '' }}" href="{{ url('ops_partners') }}">合作机构</a>
+  <a class="{{ 'active' if ops_section == 'logs' else '' }}" href="{{ url('ops_logs') }}">操作日志</a>
+  <a href="{{ url('dashboard') }}">数据大屏 ↗</a>
+  <a href="{{ url('metrics_json') }}">JSON 指标 ↗</a>
+  <a href="{{ url('reports_export') }}">CSV 导出 ↘</a>
+</div>

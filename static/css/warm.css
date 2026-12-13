@@ -1,0 +1,151 @@
+/* ============================================================
+   warm.css · 基础层
+   设计令牌（唯一颜色 / 字号 / 圆角来源）、重置与排版。
+   强调色暖橙 #C65F38 仅用于主按钮、选中态、关键数字、链接 hover、进度条。
+   ============================================================ */
+:root {
+  --bg: #F5F6F8;
+  --card: #FFFFFF;
+  --ink: #1F2937;
+  --ink-2: #566274;
+  --ink-3: #8A94A3;
+  --orange: #C65F38;
+  --orange-deep: #A94B29;
+  --orange-soft: #FDF1EC;
+  --orange-glow: rgba(198, 95, 56, 0.14);
+  --green: #2F8F5B;
+  --amber: #D99A2B;
+  --red: #A94536;
+  --line: #E5E8EE;
+  --line-2: #D7DDE6;
+  --head: #F3F4F7;
+  --row-hover: #FAFBFC;
+  --radius-card: 10px;
+  --radius-ctl: 6px;
+  --radius-badge: 4px;
+  --fs: 14px;
+  --lh: 1.65;
+  --h1: 22px;
+  --num: 25px;
+  --maxw: 1180px;
+  --shadow-hover: 0 6px 18px rgba(198, 95, 56, 0.14);
+  --font: "PingFang SC", "Microsoft YaHei", "Hiragino Sans GB", system-ui,
+    -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font);
+  font-size: var(--fs);
+  line-height: var(--lh);
+  color: var(--ink);
+  background: var(--bg);
+  -webkit-font-smoothing: antialiased;
+}
+
+img,
+svg {
+  vertical-align: middle;
+  max-width: 100%;
+}
+
+a {
+  color: var(--ink);
+  text-decoration: none;
+  transition: color 0.15s ease;
+}
+
+a:hover {
+  color: var(--orange);
+}
+
+h1,
+h2,
+h3,
+h4 {
+  margin: 0;
+  font-weight: 700;
+  color: var(--ink);
+  line-height: 1.4;
+}
+
+h1 {
+  font-size: var(--h1);
+}
+
+h2 {
+  font-size: 18px;
+}
+
+h3 {
+  font-size: 15.5px;
+}
+
+p {
+  margin: 0 0 10px;
+}
+
+p:last-child {
+  margin-bottom: 0;
+}
+
+ul,
+ol {
+  margin: 0;
+  padding-left: 18px;
+}
+
+table {
+  border-collapse: collapse;
+  width: 100%;
+}
+
+.wrap {
+  width: min(var(--maxw), calc(100% - 40px));
+  margin: 0 auto;
+}
+
+.muted {
+  color: var(--ink-3);
+}
+
+.ink-2 {
+  color: var(--ink-2);
+}
+
+.tnum {
+  font-variant-numeric: tabular-nums;
+}
+
+.hide {
+  display: none !important;
+}
+
+.flow > * + * {
+  margin-top: 16px;
+}
+
+/* 规格 §4：一律关闭装饰漂浮物 / 英文 eyebrow / reveal 透明 */
+.blob,
+.mascot,
+.hero-orbit,
+.tree-scene,
+.flip-hint,
+.eyebrow,
+.reveal {
+  display: none !important;
+}
+
+.reveal {
+  opacity: 1 !important;
+}

@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% import "macros.html" as m %}
+{% block title %}资质审核 · 安心陪诊{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>资质审核</h1>
+    <p class="ph-sub">审核结论必须可解释：通过记入日志，驳回须填写原因并允许补交。</p>
+  </div>
+</div>
+
+{% include "partials/ops_nav.html" %}
+
+<div class="panel">
+  <div class="panel-head"><h2>待审核 / 需补交</h2></div>
+  <div class="panel-body">
+    {% for c in companions %}
+    <div class="match-item">
+      <div class="mi-head">
+        <div class="row">
+          {{ m.avatar(c.real_name, c.avatar_color, 40) }}
+          <div>
+            <div style="font-weight: 700;">{{ c.real_name }} <span class="badge {{ 'badge-amber' if c.status == 'rejected' else 'badge-gray' }}">{{ c.get_status_display() }}</span></div>
+            <div class="muted" style="font-size: 12.5px;">培训成绩 {{ c.train_score }} · 专长 {{ c.specialties|join('、') }}</div>
+          </div>
+        </div>
+      </div>
+      <div class="row" style="margin: 8px 0;">
+        {% for cert in c.cert_labels %}
+        <span class="badge {{ 'badge-green' if cert.status in ['已核验','有效','已通过','已签署'] else 'badge-gray' }}">{{ cert.name }}：{{ cert.status }}</span>
+        {% endfor %}
+      </div>
+      {% if c.reject_reason %}<div class="flash warning" style="margin: 6px 0;">上次驳回原因：{{ c.reject_reason }}</div>{% endif %}
+      <div class="row" style="margin-top: 8px;">
+        <form method="post" action="{{ url('ops_qualify_action', pk=c.id, action='approve') }}" data-once>
+          {{ csrf_input }}
+          <button class="btn primary sm" type="submit">通过审核</button>
+        </form>
+        <form method="post" action="{{ url('ops_qualify_action', pk=c.id, action='reject') }}" data-once>
+          {{ csrf_input }}
+          <input class="input" type="text" name="reason" placeholder="驳回原因（须填写）" style="width: 240px;" required>
+          <button class="btn ghost sm" type="submit">驳回并要求补交</button>
+        </form>
+      </div>
+    </div>
+    {% else %}
+    <p class="muted">暂无待审核陪诊师。</p>
+    {% endfor %}
+  </div>
+</div>
+
+<div class="panel" style="margin-top: 16px;">
+  <div class="panel-head"><h2>近期已审核</h2></div>
+  <div class="panel-body tight">
+    <div class="app-table-wrap">
+      <table class="app-table">
+        <thead><tr><th>陪诊师</th><th>状态</th><th>培训成绩</th><th>评分</th></tr></thead>
+        <tbody>
+          {% for c in reviewed %}
+          <tr>
+            <td class="t-strong">{{ c.real_name }}</td>
+            <td><span class="badge {{ 'badge-green' if c.status == 'approved' else 'badge-amber' }}">{{ c.get_status_display() }}</span></td>
+            <td>{{ c.train_score }}</td>
+            <td>{{ c.service_rating }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% import "macros.html" as m %}
+{% block title %}风险工单 · 安心陪诊{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>风险工单</h1>
+    <p class="ph-sub">所有异常形成「时间 + 动作 + 责任人」记录，作为责任判定与理赔依据。</p>
+  </div>
+</div>
+
+{% include "partials/ops_nav.html" %}
+
+<div class="stack">
+  {% for t in tickets %}
+  <div class="panel">
+    <div class="panel-head">
+      <h2>{{ t.rule }} · {{ t.order.order_no }}</h2>
+      {% if t.status == 'closed' %}<span class="badge badge-green">已闭环</span>{% elif t.status == 'handling' %}<span class="badge badge-amber">处置中</span>{% else %}<span class="badge badge-amber">待处置</span>{% endif %}
+    </div>
+    <div class="panel-body">
+      <p class="ink-2">{{ t.trigger_reason }}</p>
+      <ul class="timeline" style="margin-top: 10px;">
+        {% for item in t.timeline %}
+        <li>
+          <div class="tl-time">{{ item.time }}</div>
+          <div class="tl-title">{{ item.action }}</div>
+          <div class="tl-meta">责任人：{{ item.owner }}</div>
+        </li>
+        {% endfor %}
+      </ul>
+      {% if t.conclusion %}<div class="notice-box">处置结论：{{ t.conclusion }}</div>{% endif %}
+      {% if t.status != 'closed' %}
+      <form method="post" action="{{ url('ops_risk_close', pk=t.id) }}" data-once style="margin-top: 10px;">
+        {{ csrf_input }}
+        <div class="form-row"><label>处置结论</label><input class="input" type="text" name="conclusion" placeholder="填写处置经过与结论" required></div>
+        <button class="btn primary sm" type="submit">闭环工单</button>
+      </form>
+      {% else %}
+      <div class="muted" style="font-size: 12.5px;">闭环人：{{ t.handler }}</div>
+      {% endif %}
+    </div>
+  </div>
+  {% else %}
+  <div class="panel"><div class="panel-body">{{ m.empty('暂无风险工单') }}</div></div>
+  {% endfor %}
+</div>
+{% endblock %}

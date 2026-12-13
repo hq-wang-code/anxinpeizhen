@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% import "macros.html" as m %}
+{% block title %}公益台账 · 安心陪诊{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>公益台账</h1>
+    <p class="ph-sub">名额发放、认领、核销与结余单独记录，可与商业订单分开查看。</p>
+  </div>
+</div>
+
+{% include "partials/ops_nav.html" %}
+
+<div class="panel">
+  <div class="panel-head"><h2>名额批次</h2></div>
+  <div class="panel-body tight">
+    <div class="app-table-wrap">
+      <table class="app-table">
+        <thead><tr><th>批次</th><th>院区</th><th>来源</th><th>发放</th><th>认领</th><th>核销</th><th>使用率</th></tr></thead>
+        <tbody>
+          {% for w in batches %}
+          <tr>
+            <td class="t-strong">{{ w.batch_name }}</td>
+            <td>{{ w.hospital.campus }}</td>
+            <td class="t-muted">{{ w.community }}</td>
+            <td>{{ w.total_quota }}</td>
+            <td>{{ w.issued_quota }}</td>
+            <td>{{ w.used_quota }}</td>
+            <td>{{ w.usage_rate }}%</td>
+          </tr>
+          {% else %}
+          <tr><td colspan="7">{{ m.empty('暂无名额批次') }}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<div class="panel" style="margin-top: 16px;">
+  <div class="panel-head"><h2>申请与核验记录</h2></div>
+  <div class="panel-body tight">
+    <div class="app-table-wrap">
+      <table class="app-table">
+        <thead><tr><th>批次</th><th>申请人</th><th>就诊人</th><th>凭证号</th><th>核验</th><th>核销</th></tr></thead>
+        <tbody>
+          {% for a in applications %}
+          <tr>
+            <td class="t-strong">{{ a.welfare.batch_name }}</td>
+            <td>{{ a.user.display_name }}</td>
+            <td class="t-muted">{{ a.patient.name if a.patient else '—' }}</td>
+            <td class="t-muted">{{ a.credential_no or '—' }}</td>
+            <td>
+              {% if a.verify_status == 'verified' %}<span class="badge badge-green">核验通过</span>
+              {% elif a.verify_status == 'rejected' %}<span class="badge badge-amber">未通过</span>
+              {% else %}<span class="badge badge-gray">待核验</span>{% endif %}
+            </td>
+            <td>{{ a.use_status }}</td>
+          </tr>
+          {% else %}
+          <tr><td colspan="6">{{ m.empty('暂无申请记录') }}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

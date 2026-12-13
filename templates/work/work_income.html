@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% import "macros.html" as m %}
+{% block title %}收入结算 · 陪诊师端{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>收入结算</h1>
+    <p class="ph-sub">资金先托管，用户确认后结算；平台按比例计提佣金，公益订单不抽成。</p>
+  </div>
+</div>
+
+<div class="pill-nav">
+  <a href="{{ url('work_index') }}">工作台</a>
+  <a href="{{ url('hall_index') }}">接单大厅</a>
+  <a href="{{ url('work_orders') }}">我的订单</a>
+  <a class="active" href="{{ url('work_income') }}">收入结算</a>
+  <a href="{{ url('work_profile') }}">培训档案</a>
+</div>
+
+<div class="kpi-grid" style="margin-top: 12px;">
+  <div class="kpi"><div class="kpi-label">累计结算（净额）</div><div class="kpi-num accent">{{ total|currency }}</div></div>
+  <div class="kpi"><div class="kpi-label">结算笔数</div><div class="kpi-num">{{ settlements|length }}</div></div>
+</div>
+
+<div class="panel" style="margin-top: 16px;">
+  <div class="panel-head"><h2>结算明细</h2></div>
+  <div class="panel-body tight">
+    <div class="app-table-wrap">
+      <table class="app-table">
+        <thead><tr><th>订单号</th><th>服务费</th><th>平台佣金</th><th>公益沉淀</th><th>陪诊师结算</th><th>打款状态</th><th>流水号</th></tr></thead>
+        <tbody>
+          {% for s in settlements %}
+          <tr>
+            <td class="t-strong"><a href="{{ url('order_detail', pk=s.order.id) }}">{{ s.order.order_no }}</a></td>
+            <td>{{ s.gross_amount|currency }}</td>
+            <td class="t-muted">{{ s.commission_amount|currency }}</td>
+            <td class="t-muted">{{ s.welfare_fund|currency }}</td>
+            <td class="t-strong">{{ s.net_amount|currency }}</td>
+            <td>{% if s.pay_status == 'paid' %}<span class="badge badge-green">已打款</span>{% else %}<span class="badge badge-amber">待打款</span>{% endif %}</td>
+            <td class="t-muted">{{ s.serial_no }}</td>
+          </tr>
+          {% else %}
+          <tr><td colspan="7">{{ m.empty('暂无结算记录') }}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

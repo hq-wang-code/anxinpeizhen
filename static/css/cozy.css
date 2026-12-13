@@ -1,0 +1,380 @@
+/* ============================================================
+   cozy.css · 点缀层（可整体删除，站点仍是完整干净的常规应用）
+   仅包含：顶栏小太阳、问候胶囊、页脚小心心、数据卡上浮、
+   以及「小暖」加载遮罩样式。不承载任何信息主干。
+   ============================================================ */
+
+/* 顶栏小太阳：22s 旋转、6s 眨眼 */
+.sun-mini {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  color: var(--amber);
+  animation: sun-spin 22s linear infinite;
+  transform-origin: 50% 50%;
+}
+
+.sun-mini .sun-eye {
+  animation: sun-blink 6s ease-in-out infinite;
+  transform-origin: center;
+}
+
+@keyframes sun-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes sun-blink {
+  0%, 92%, 100% {
+    transform: scaleY(1);
+  }
+  95% {
+    transform: scaleY(0.1);
+  }
+}
+
+/* 页脚粉色小心心 */
+.footer-heart {
+  color: #E38AA0;
+  display: inline-block;
+  animation: heart-beat 2.4s ease-in-out infinite;
+}
+
+@keyframes heart-beat {
+  0%, 100% {
+    transform: scale(1);
+  }
+  12% {
+    transform: scale(1.18);
+  }
+  24% {
+    transform: scale(1);
+  }
+}
+
+/* 数据卡 hover 上浮 2px */
+.stat-card,
+.kpi {
+  transition: transform 0.16s ease, box-shadow 0.16s ease;
+}
+
+.stat-card:hover,
+.kpi:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-hover);
+}
+
+/* ============ 小暖加载遮罩 ============ */
+/* 默认 display:none；加 .on 时 display:flex 并淡入。最终 opacity=1，不停在透明。 */
+.cozy-loader {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 251, 247, 0.88);
+  backdrop-filter: blur(2px);
+  -webkit-backdrop-filter: blur(2px);
+}
+
+.cozy-loader.on {
+  display: flex;
+  animation: cozy-fade 0.22s ease;
+}
+
+@keyframes cozy-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.cozy-card {
+  width: 360px;
+  max-width: calc(100vw - 40px);
+  background: #fff;
+  border-radius: 16px;
+  padding: 20px 22px 22px;
+  box-shadow: 0 18px 44px rgba(122, 83, 64, 0.16);
+  text-align: center;
+}
+
+.cozy-stage {
+  position: relative;
+  height: 104px;
+  background: #FFFCF8;
+  border-radius: 12px;
+  overflow: hidden;
+  margin-bottom: 14px;
+}
+
+.cozy-nuan {
+  position: absolute;
+  left: 50%;
+  bottom: 14px;
+  width: 116px;
+  height: 88px;
+  margin-left: -58px;
+  animation: nuan-bob 1.8s ease-in-out infinite;
+}
+
+@keyframes nuan-bob {
+  0%, 100% {
+    transform: translateY(0) rotate(-2deg);
+  }
+  50% {
+    transform: translateY(-6px) rotate(2deg);
+  }
+}
+
+/* SVG 子元素动画以自身包围盒为基准，避免绕整幅画布旋转 */
+.nuan-ear,
+.nuan-leg,
+.nuan-heart {
+  transform-box: fill-box;
+}
+
+.nuan-ear {
+  transform-origin: center bottom;
+  animation: nuan-ear 1.6s ease-in-out infinite;
+}
+
+.nuan-ear.right {
+  animation-delay: 0.2s;
+}
+
+@keyframes nuan-ear {
+  0%, 100% {
+    transform: rotate(-4deg);
+  }
+  50% {
+    transform: rotate(5deg);
+  }
+}
+
+.nuan-leg {
+  transform-origin: center top;
+  animation: nuan-leg 0.9s ease-in-out infinite alternate;
+}
+
+.nuan-leg.b {
+  animation-delay: 0.45s;
+}
+
+@keyframes nuan-leg {
+  from {
+    transform: rotate(-6deg);
+  }
+  to {
+    transform: rotate(6deg);
+  }
+}
+
+.nuan-heart {
+  transform-origin: center;
+  animation: nuan-heart 1.9s ease-in-out infinite;
+}
+
+@keyframes nuan-heart {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.16);
+    opacity: 0.86;
+  }
+}
+
+/* 底部圆点跑道 */
+.cozy-dots {
+  position: absolute;
+  left: 50%;
+  bottom: 6px;
+  display: flex;
+  gap: 5px;
+  transform: translateX(-50%);
+}
+
+.cozy-dots i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #EAC7B6;
+  animation: cozy-dot 1.1s ease-in-out infinite;
+}
+
+.cozy-dots i:nth-child(2) {
+  animation-delay: 0.18s;
+}
+
+.cozy-dots i:nth-child(3) {
+  animation-delay: 0.36s;
+}
+
+@keyframes cozy-dot {
+  0%, 100% {
+    transform: translateY(0);
+    opacity: 0.5;
+  }
+  50% {
+    transform: translateY(-5px);
+    opacity: 1;
+  }
+}
+
+/* 小云轻跳 */
+.cozy-cloud {
+  position: absolute;
+  width: 34px;
+  height: 18px;
+  background: #F2E4DA;
+  border-radius: 20px;
+  top: 16px;
+  animation: cloud-hop 2.6s ease-in-out infinite;
+}
+
+.cozy-cloud::before,
+.cozy-cloud::after {
+  content: "";
+  position: absolute;
+  background: #F2E4DA;
+  border-radius: 50%;
+}
+
+.cozy-cloud::before {
+  width: 18px;
+  height: 18px;
+  top: -8px;
+  left: 5px;
+}
+
+.cozy-cloud::after {
+  width: 13px;
+  height: 13px;
+  top: -5px;
+  right: 3px;
+}
+
+.cozy-cloud.c1 {
+  left: 24px;
+}
+
+.cozy-cloud.c2 {
+  right: 22px;
+  animation-delay: 0.8s;
+  transform: scale(0.8);
+}
+
+@keyframes cloud-hop {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+/* 三点跳动 */
+.cozy-loading-text {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.cozy-loading-text i {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--orange);
+  display: inline-block;
+  animation: cozy-three 1.2s ease-in-out infinite;
+}
+
+.cozy-loading-text i:nth-child(2) {
+  animation-delay: 0.2s;
+}
+
+.cozy-loading-text i:nth-child(3) {
+  animation-delay: 0.4s;
+}
+
+@keyframes cozy-three {
+  0%, 100% {
+    transform: translateY(0);
+    opacity: 0.4;
+  }
+  50% {
+    transform: translateY(-3px);
+    opacity: 1;
+  }
+}
+
+.cozy-title {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--ink);
+  margin-bottom: 4px;
+}
+
+.cozy-subtitle {
+  font-size: 12.5px;
+  color: var(--ink-3);
+  min-height: 18px;
+  transition: opacity 0.3s ease;
+}
+
+/* 爱心飘散（少量、仅遮罩内） */
+.cozy-petal {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  color: #E4794F;
+  opacity: 0;
+  animation: petal-float 3.2s ease-in-out infinite;
+}
+
+.cozy-petal.p1 {
+  left: 18%;
+  bottom: 30px;
+  animation-delay: 0.4s;
+}
+
+.cozy-petal.p2 {
+  right: 18%;
+  bottom: 34px;
+  animation-delay: 1.4s;
+}
+
+@keyframes petal-float {
+  0% {
+    opacity: 0;
+    transform: translateY(0) scale(0.6);
+  }
+  30% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-46px) scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sun-mini,
+  .footer-heart,
+  .cozy-nuan,
+  .nuan-ear,
+  .nuan-leg,
+  .nuan-heart,
+  .cozy-dots i,
+  .cozy-cloud,
+  .cozy-loading-text i,
+  .cozy-petal {
+    animation: none !important;
+  }
+}

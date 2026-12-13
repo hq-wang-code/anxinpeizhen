@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% import "macros.html" as m %}
+{% block title %}确认下单 · 安心陪诊{% endblock %}
+{% block content %}
+<div class="breadcrumb">
+  <a href="{{ url('home') }}">首页</a><span class="sep">/</span>
+  <a href="{{ url('hospital_detail', pk=hospital.id) }}">{{ hospital.full_name }}</a><span class="sep">/</span>确认下单
+</div>
+
+<div class="page-head">
+  <div>
+    <h1>确认下单</h1>
+    <p class="ph-sub">请核对就诊人、时段与费用明细，确认后支付。</p>
+  </div>
+</div>
+
+<div class="home-layout" style="margin-top: 14px;">
+  <div class="home-main">
+    <div class="panel">
+      <div class="panel-head"><h2>预约信息</h2></div>
+      <div class="panel-body">
+        <div class="kv"><span class="k">院区</span><span class="v">{{ hospital.full_name }}</span></div>
+        <div class="kv"><span class="k">服务类型</span><span class="v">{{ service.name }}（{{ service.duration_desc }}）</span></div>
+        <div class="kv"><span class="k">就诊日期</span><span class="v">{{ service_date }} {{ period_label }}</span></div>
+        {% if companion %}<div class="kv"><span class="k">意向陪诊师</span><span class="v">{{ companion.real_name }}</span></div>{% endif %}
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head"><h2>就诊人信息</h2></div>
+      <div class="panel-body">
+        <form method="post" action="{{ url('checkout') }}" data-once>
+          {{ csrf_input }}
+          <input type="hidden" name="hospital" value="{{ hospital.id }}">
+          <input type="hidden" name="service" value="{{ service.id }}">
+          <input type="hidden" name="service_date" value="{{ service_date }}">
+          <input type="hidden" name="period" value="{{ period }}">
+
+          <div class="form-row">
+            <label>选择就诊人</label>
+            <select class="input" name="patient_id">
+              <option value="">— 新增就诊人 —</option>
+              {% for p in patients %}<option value="{{ p.id }}">{{ p.name }} · {{ p.age }} 岁</option>{% endfor %}
+            </select>
+          </div>
+          <div class="form-grid">
+            <div class="form-row">
+              <label>就诊人姓名（新增时填写）</label>
+              <input class="input" type="text" name="patient_name" placeholder="如：张桂芳">
+            </div>
+            <div class="form-row">
+              <label>特殊情况备注</label>
+              <input class="input" type="text" name="special_notes" placeholder="如：行动不便、需轮椅、需家属远程同步">
+            </div>
+          </div>
+          <div class="form-row">
+            <label class="check-line"><input type="checkbox" name="insurance" value="1"> 加购短期意外险（{{ insurance_fee|currency }}/单，可选）</label>
+          </div>
+          <div class="fee-box" style="margin: 6px 0 14px;">
+            <div class="fee-row"><span>服务费（{{ service.name }}）</span><span class="fee-amt">{{ service.base_price|currency }}</span></div>
+            <div class="fee-row"><span>短期意外险（可选）</span><span class="fee-amt">{{ insurance_fee|currency }}</span></div>
+            <div class="fee-row"><span>院内代缴预算（挂号/检查费自行向医院缴纳）</span><span class="fee-amt">¥0.00</span></div>
+            <div class="fee-row total"><span>合计（服务费 + 意外险）</span><span class="fee-amt">{{ (service.base_price + insurance_fee)|currency }}</span></div>
+          </div>
+          <button class="btn primary block" type="submit">确认并支付 · 资金进入托管</button>
+          <div class="form-hint" style="margin-top: 8px;">支付成功后订单进入待接单，由陪诊师在接单大厅接单。</div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <aside class="home-aside">
+    <div class="panel side-widget">
+      <div class="panel-head"><h3>服务保障</h3></div>
+      <div class="panel-body">
+        <ul class="guarantee-list list-clean">
+          <li>费用下单前全量公示，无到场加价</li>
+          <li>资金平台托管，确认后结算</li>
+          <li>全链路留痕，异常可申诉</li>
+        </ul>
+      </div>
+    </div>
+  </aside>
+</div>
+{% endblock %}

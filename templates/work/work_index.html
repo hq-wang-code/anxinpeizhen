@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% import "macros.html" as m %}
+{% block title %}工作台 · 陪诊师端{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>陪诊师工作台</h1>
+    <p class="ph-sub">{{ companion.real_name }} · {{ companion.get_status_display() }} · 评分 {{ companion.service_rating }} · 完成 {{ companion.completed_orders }} 单</p>
+  </div>
+  <a class="btn primary" href="{{ url('hall_index') }}">去接单大厅</a>
+</div>
+
+<div class="pill-nav">
+  <a class="active" href="{{ url('work_index') }}">工作台</a>
+  <a href="{{ url('hall_index') }}">接单大厅</a>
+  <a href="{{ url('work_orders') }}">我的订单</a>
+  <a href="{{ url('work_income') }}">收入结算</a>
+  <a href="{{ url('work_profile') }}">培训档案</a>
+</div>
+
+{% if cert_expired %}
+<div class="flash warning">健康证明已过期，接单权限可能受限，请尽快在「培训档案」更新材料。</div>
+{% endif %}
+
+<div class="kpi-grid" style="margin-top: 12px;">
+  <div class="kpi"><div class="kpi-label">进行中 / 待服务</div><div class="kpi-num accent">{{ active_orders|length }}</div><div class="kpi-foot">已接单与到院服务中</div></div>
+  <div class="kpi"><div class="kpi-label">今日收入预估</div><div class="kpi-num">{{ today_income|currency }}</div><div class="kpi-foot">按结算口径估算</div></div>
+  <div class="kpi"><div class="kpi-label">接单大厅待接单</div><div class="kpi-num">{{ hall_count }}</div><div class="kpi-foot">平台待接单总量</div></div>
+  <div class="kpi"><div class="kpi-label">今日负载</div><div class="kpi-num">{{ companion.current_load }} / {{ companion.daily_limit }}</div><div class="kpi-foot">已接单 / 可接上限</div></div>
+</div>
+
+<div class="panel" style="margin-top: 16px;">
+  <div class="panel-head"><h2>进行中的订单</h2></div>
+  <div class="panel-body tight">
+    <div class="app-table-wrap">
+      <table class="app-table">
+        <thead><tr><th>订单号</th><th>院区 / 服务</th><th>就诊日期</th><th>就诊人</th><th>状态</th><th></th></tr></thead>
+        <tbody>
+          {% for o in active_orders %}
+          <tr>
+            <td class="t-strong">{{ o.order_no }}</td>
+            <td>{{ o.hospital.campus }} · {{ o.service_type.name }}</td>
+            <td>{{ o.service_date }} {{ o.period_label }}</td>
+            <td>{{ o.patient.name if o.patient else '—' }}</td>
+            <td>{{ m.status_pill(o.status, status_meta) }}</td>
+            <td>
+              {% if o.status == 'accepted' %}<a class="btn soft sm" href="{{ url('work_checkin', pk=o.id) }}">到院打卡</a>{% endif %}
+              {% if o.status == 'in_service' %}<a class="btn soft sm" href="{{ url('work_checkin', pk=o.id) }}">节点打卡</a> <a class="btn ghost sm" href="{{ url('work_summary', pk=o.id) }}">提交小结</a>{% endif %}
+            </td>
+          </tr>
+          {% else %}
+          <tr><td colspan="6">{{ m.empty('暂无进行中的订单，去接单大厅看看') }}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

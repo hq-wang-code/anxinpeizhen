@@ -1,0 +1,16 @@
+{# 通用宏：状态药丸、星级、头像、空状态 #}
+{% macro status_pill(code, meta) -%}
+<span class="status-pill {{ meta[code].pill }}">{{ meta[code].label }}</span>
+{%- endmacro %}
+
+{% macro stars(n) -%}
+<span class="stars">{% for i in range(5) %}{% if i < n %}★{% else %}☆{% endif %}{% endfor %}</span>
+{%- endmacro %}
+
+{% macro avatar(name, color, size=40) -%}
+<span class="avatar" style="background: {{ color }}; width: {{ size }}px; height: {{ size }}px;">{{ name[:1] }}</span>
+{%- endmacro %}
+
+{% macro empty(text) -%}
+<div class="muted" style="padding: 20px; text-align: center;">{{ text }}</div>
+{%- endmacro %}

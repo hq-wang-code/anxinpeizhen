@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% import "macros.html" as m %}
+{% block title %}投诉处理 · 安心陪诊{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>投诉处理</h1>
+    <p class="ph-sub">调取打卡与沟通记录判定，必要时退款或纳入黑名单。</p>
+  </div>
+</div>
+
+{% include "partials/ops_nav.html" %}
+
+<div class="kpi-grid">
+  <div class="kpi"><div class="kpi-label">投诉总数</div><div class="kpi-num">{{ stats.total }}</div></div>
+  <div class="kpi"><div class="kpi-label">未闭环</div><div class="kpi-num" style="color: var(--red);">{{ stats.open }}</div></div>
+  <div class="kpi"><div class="kpi-label">已闭环</div><div class="kpi-num" style="color: var(--green);">{{ stats.closed }}</div></div>
+</div>
+
+<div class="stack" style="margin-top: 16px;">
+  {% for c in complaints %}
+  <div class="panel">
+    <div class="panel-head">
+      <h2>{{ c.type }} · {{ c.order.order_no }}</h2>
+      {% if c.status == 'closed' %}<span class="badge badge-green">已闭环</span>{% else %}<span class="badge badge-amber">{{ c.get_status_display() }}</span>{% endif %}
+    </div>
+    <div class="panel-body">
+      <p class="ink-2">{{ c.evidence }}</p>
+      <div class="muted" style="font-size: 12.5px;">提交时间 {{ c.created_at.strftime('%Y-%m-%d %H:%M') }}{% if c.handler %} · 处理人 {{ c.handler }}{% endif %}</div>
+      {% if c.status != 'closed' %}
+      <form method="post" action="{{ url('ops_complaint_close', pk=c.id) }}" data-once style="margin-top: 10px;">
+        {{ csrf_input }}
+        <div class="form-grid">
+          <div class="form-row"><label>判定结论</label><input class="input" type="text" name="conclusion" placeholder="如：等待时间属正常范围，已向用户说明" required></div>
+          <div class="form-row"><label>处理结果</label><input class="input" type="text" name="result" placeholder="如：协调完成 / 退款" required></div>
+        </div>
+        <button class="btn primary sm" type="submit">投诉闭环</button>
+      </form>
+      {% else %}
+      <div class="notice-box">判定结论：{{ c.conclusion }} · 处理结果：{{ c.result }}</div>
+      {% endif %}
+    </div>
+  </div>
+  {% else %}
+  <div class="panel"><div class="panel-body">{{ m.empty('暂无投诉') }}</div></div>
+  {% endfor %}
+</div>
+{% endblock %}

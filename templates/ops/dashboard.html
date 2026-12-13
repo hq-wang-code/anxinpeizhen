@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>数据大屏 · 安心陪诊</title>
+<style>
+  :root{
+    --bg:#0F172A; --panel:#16223B; --panel-2:#1C2A46; --line:#25334F;
+    --ink:#E6EDF7; --ink-2:#A9B6CE; --ink-3:#6E7C96;
+    --orange:#F0A06A; --orange-2:#E4794F; --green:#5FC28A; --amber:#E6B35B; --red:#E0776A; --blue:#6FA8DC;
+    --font:"PingFang SC","Microsoft YaHei",system-ui,-apple-system,"Segoe UI",sans-serif;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:14px;line-height:1.6}
+  a{color:var(--ink-2);text-decoration:none}
+  a:hover{color:var(--orange)}
+  .dash{padding:18px 22px 26px;max-width:1480px;margin:0 auto}
+  .dash-head{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:14px}
+  .dash-title{font-size:20px;font-weight:800;letter-spacing:1px}
+  .dash-title small{font-size:12px;font-weight:400;color:var(--ink-3);margin-left:8px}
+  .dash-meta{font-size:12px;color:var(--ink-3);display:flex;gap:14px;align-items:center}
+  .kpi-row{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:14px}
+  .kpi-card{background:linear-gradient(180deg,var(--panel-2),var(--panel));border:1px solid var(--line);border-radius:10px;padding:13px 15px}
+  .kpi-card .k-label{font-size:12px;color:var(--ink-3)}
+  .kpi-card .k-num{font-size:26px;font-weight:800;margin-top:2px;font-variant-numeric:tabular-nums}
+  .kpi-card .k-num.accent{color:var(--orange)}
+  .kpi-card .k-foot{font-size:11.5px;color:var(--ink-3);margin-top:2px}
+  .grid{display:grid;grid-template-columns:1.55fr 1fr;gap:14px;align-items:start}
+  .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start;margin-top:14px}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;min-width:0}
+  .panel-head{display:flex;align-items:center;justify-content:space-between;padding:11px 15px;border-bottom:1px solid var(--line)}
+  .panel-head h2{margin:0;font-size:14px;font-weight:700}
+  .panel-head .sub{font-size:11.5px;color:var(--ink-3)}
+  .panel-body{padding:14px 15px}
+  svg{display:block;width:100%;height:auto}
+  svg text{font-family:var(--font)}
+  .rank-row{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px dashed var(--line)}
+  .rank-row:last-child{border-bottom:0}
+  .rank-no{width:22px;height:22px;border-radius:6px;background:var(--panel-2);color:var(--ink-2);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex:none}
+  .rank-row.top .rank-no{background:var(--orange);color:#0F172A}
+  .rank-name{font-weight:600}
+  .rank-meta{font-size:11.5px;color:var(--ink-3)}
+  .rank-bar{flex:1;height:7px;background:var(--panel-2);border-radius:999px;overflow:hidden;min-width:40px}
+  .rank-bar>span{display:block;height:100%;background:var(--orange)}
+  .legend{display:flex;gap:14px;font-size:11.5px;color:var(--ink-3);margin-top:8px;flex-wrap:wrap}
+  .legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+  .recent-row{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px dashed var(--line);font-size:12.5px}
+  .recent-row:last-child{border-bottom:0}
+  .tag{font-size:11px;padding:1px 7px;border-radius:4px;background:var(--panel-2);color:var(--ink-2)}
+  .big-pct{font-size:40px;font-weight:800;color:var(--green);font-variant-numeric:tabular-nums}
+  .mini-note{font-size:11.5px;color:var(--ink-3)}
+  @media (max-width:1080px){ .kpi-row{grid-template-columns:repeat(3,1fr)} .grid{grid-template-columns:1fr} }
+  @media (max-width:640px){ .kpi-row{grid-template-columns:repeat(2,1fr)} .grid-2{grid-template-columns:1fr} }
+</style>
+</head>
+<body>
+<div class="dash">
+  <div class="dash-head">
+    <div class="dash-title">安心陪诊 · 运营数据大屏 <small>纯 SVG · 口径与后台一致</small></div>
+    <div class="dash-meta">
+      <span>订单 {{ metrics.total_orders }} 单</span>
+      <span>可约时段 {{ metrics.available_slots }}</span>
+      <a href="{{ url('ops_index') }}">← 返回后台</a>
+    </div>
+  </div>
+
+  <div class="kpi-row">
+    <div class="kpi-card"><div class="k-label">今日订单量</div><div class="k-num accent">{{ metrics.today_orders }}</div><div class="k-foot">当日支付订单</div></div>
+    <div class="kpi-card"><div class="k-label">完成率</div><div class="k-num">{{ metrics.completion_rate }}%</div><div class="k-foot">已完成 / 已支付</div></div>
+    <div class="kpi-card"><div class="k-label">平均接单时长</div><div class="k-num">{{ metrics.avg_accept_minutes }}<span style="font-size:13px;"> 分</span></div><div class="k-foot">中位数</div></div>
+    <div class="kpi-card"><div class="k-label">平台佣金收入</div><div class="k-num accent">{{ metrics.revenue.commission|currency }}</div><div class="k-foot">结算口径</div></div>
+    <div class="kpi-card"><div class="k-label">公益名额使用率</div><div class="k-num" style="color:var(--green)">{{ metrics.welfare_usage }}%</div><div class="k-foot">核销 {{ metrics.welfare_used }} / 发放 {{ metrics.welfare_total }}</div></div>
+  </div>
+
+  <div class="grid">
+    <div class="panel">
+      <div class="panel-head"><h2>近 7 天订单趋势</h2><span class="sub">按创建日期</span></div>
+      <div class="panel-body">
+        <svg viewBox="0 0 660 230" role="img" aria-label="近七日订单趋势柱状图">
+          <line x1="36" y1="180" x2="648" y2="180" stroke="#2B3A58" stroke-width="1"></line>
+          {% for t in metrics.trend %}
+          {% set bh = (t.count / metrics.trend_max * 130) %}
+          <rect x="{{ 44 + loop.index0 * 86 }}" y="{{ 180 - (bh if bh > 0 else 2) }}" width="48" height="{{ bh if bh > 0 else 2 }}" rx="4" fill="#E4794F" opacity="0.9"></rect>
+          <text x="{{ 68 + loop.index0 * 86 }}" y="{{ 172 - (bh if bh > 0 else 2) }}" fill="#E6EDF7" font-size="12" text-anchor="middle">{{ t.count }}</text>
+          <text x="{{ 68 + loop.index0 * 86 }}" y="198" fill="#6E7C96" font-size="12" text-anchor="middle">{{ t.label }}</text>
+          {% endfor %}
+          <text x="36" y="16" fill="#6E7C96" font-size="11">订单数</text>
+        </svg>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head"><h2>医院订单分布</h2><span class="sub">按院区聚合</span></div>
+      <div class="panel-body">
+        {% for d in metrics.hospital_distribution %}
+        <div style="margin-bottom:12px;">
+          <div style="display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:4px;">
+            <span>{{ d.name }}</span><span style="color:var(--ink-3)">{{ d.count }} 单 · {{ d.pct }}%</span>
+          </div>
+          <div class="rank-bar"><span style="width: {{ d.pct }}%;"></span></div>
+        </div>
+        {% else %}
+        <p style="color:var(--ink-3)">暂无订单分布数据。</p>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="panel">
+      <div class="panel-head"><h2>陪诊师榜单</h2><span class="sub">完成单量 · 好评率</span></div>
+      <div class="panel-body">
+        {% for c in metrics.companion_rank %}
+        <div class="rank-row {{ 'top' if loop.index <= 1 else '' }}">
+          <span class="rank-no">{{ loop.index }}</span>
+          <div style="min-width:88px;">
+            <div class="rank-name">{{ c.name }}</div>
+            <div class="rank-meta">评分 {{ c.rating }} · 负载 {{ c.load }}</div>
+          </div>
+          <div class="rank-bar"><span style="width: {{ (c.completed / 12 * 100)|round(1) if c.completed < 12 else 100 }}%"></span></div>
+          <span style="font-size:12.5px;color:var(--ink-2);min-width:52px;text-align:right;">{{ c.completed }} 单</span>
+        </div>
+        {% else %}
+        <p style="color:var(--ink-3)">暂无陪诊师数据。</p>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head"><h2>收入构成与公益</h2><span class="sub">结算口径</span></div>
+      <div class="panel-body">
+        <div style="display:flex;gap:20px;flex-wrap:wrap;margin-bottom:12px;">
+          <div><div class="k-label" style="color:var(--ink-3);font-size:12px;">平台佣金</div><div style="font-size:19px;font-weight:700;color:var(--orange)">{{ metrics.revenue.commission|currency }}</div></div>
+          <div><div class="k-label" style="color:var(--ink-3);font-size:12px;">陪诊师结算</div><div style="font-size:19px;font-weight:700;color:var(--blue)">{{ metrics.revenue.net|currency }}</div></div>
+          <div><div class="k-label" style="color:var(--ink-3);font-size:12px;">公益沉淀</div><div style="font-size:19px;font-weight:700;color:var(--green)">{{ metrics.revenue.welfare_fund|currency }}</div></div>
+        </div>
+        {% set g = metrics.revenue.gross if metrics.revenue.gross > 0 else 1 %}
+        <svg viewBox="0 0 420 34" role="img" aria-label="收入构成占比">
+          <rect x="0" y="6" width="{{ (metrics.revenue.commission / g * 420)|round(1) }}" height="22" fill="#E4794F"></rect>
+          <rect x="{{ (metrics.revenue.commission / g * 420)|round(1) }}" y="6" width="{{ (metrics.revenue.net / g * 420)|round(1) }}" height="22" fill="#6FA8DC"></rect>
+          <rect x="{{ ((metrics.revenue.commission + metrics.revenue.net) / g * 420)|round(1) }}" y="6" width="{{ (metrics.revenue.welfare_fund / g * 420)|round(1) }}" height="22" fill="#5FC28A"></rect>
+        </svg>
+        <div class="legend"><span><i style="background:#E4794F"></i>平台佣金</span><span><i style="background:#6FA8DC"></i>陪诊师结算</span><span><i style="background:#5FC28A"></i>公益沉淀</span></div>
+        <div style="margin-top:14px;display:flex;align-items:center;gap:16px;">
+          <div>
+            <div class="mini-note">公益名额使用率</div>
+            <div class="big-pct">{{ metrics.welfare_usage }}%</div>
+          </div>
+          <div style="flex:1;">
+            <div class="rank-bar" style="height:10px;"><span style="width: {{ metrics.welfare_usage }}%;background:var(--green)"></span></div>
+            <div class="mini-note" style="margin-top:6px;">已核销 {{ metrics.welfare_used }} · 已发放 {{ metrics.welfare_total }}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid-2" style="grid-template-columns:2fr 1fr;">
+    <div class="panel">
+      <div class="panel-head"><h2>最近订单</h2><span class="sub">全链路可追溯</span></div>
+      <div class="panel-body">
+        {% for o in metrics.recent_orders %}
+        <div class="recent-row">
+          <span>{{ o.order_no }}</span>
+          <span style="color:var(--ink-3)">{{ o.hospital.campus }} · {{ o.service_type.name }}</span>
+          <span>{{ o.total_amount|currency }}</span>
+          <span class="tag">{{ o.status_label }}</span>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+    <div class="panel">
+      <div class="panel-head"><h2>服务与风险</h2></div>
+      <div class="panel-body">
+        <div class="recent-row"><span>完成率</span><span class="tag">{{ metrics.completion_rate }}%</span></div>
+        <div class="recent-row"><span>取消率</span><span class="tag">{{ metrics.cancel_rate }}%</span></div>
+        <div class="recent-row"><span>投诉率</span><span class="tag">{{ metrics.complaint_rate }}%</span></div>
+        <div class="recent-row"><span>待接单</span><span class="tag">{{ metrics.pending_orders }}</span></div>
+        <div class="recent-row"><span>已支付 / 已完成</span><span class="tag">{{ metrics.paid_count }} / {{ metrics.completed_count }}</span></div>
+        <div class="mini-note" style="margin-top:10px;">指标定义见后台「JSON 指标」与口径说明。</div>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% import "macros.html" as m %}
+{% block title %}培训与档案 · 陪诊师端{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>培训与档案</h1>
+    <p class="ph-sub">{{ companion.real_name }} · 培训成绩 {{ companion.train_score }} 分</p>
+  </div>
+</div>
+
+<div class="pill-nav">
+  <a href="{{ url('work_index') }}">工作台</a>
+  <a href="{{ url('hall_index') }}">接单大厅</a>
+  <a href="{{ url('work_orders') }}">我的订单</a>
+  <a href="{{ url('work_income') }}">收入结算</a>
+  <a class="active" href="{{ url('work_profile') }}">培训档案</a>
+</div>
+
+<div class="two-col" style="margin-top: 12px;">
+  <div class="panel">
+    <div class="panel-head"><h2>资质材料与承诺书</h2></div>
+    <div class="panel-body tight">
+      <div class="app-table-wrap">
+        <table class="app-table">
+          <thead><tr><th>资质项</th><th>状态</th><th>说明</th></tr></thead>
+          <tbody>
+            {% for c in companion.cert_labels %}
+            <tr>
+              <td class="t-strong">{{ c.name }}</td>
+              <td>
+                {% if c.status in ['已核验', '有效', '已通过', '已签署'] %}<span class="badge badge-green">{{ c.status }}</span>
+                {% elif c.status == '已过期' %}<span class="badge badge-amber">{{ c.status }}</span>
+                {% else %}<span class="badge badge-gray">{{ c.status }}</span>{% endif %}
+              </td>
+              <td class="t-muted">{{ c.extra }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-head"><h2>培训课程与考核</h2></div>
+    <div class="panel-body tight">
+      <div class="app-table-wrap">
+        <table class="app-table">
+          <thead><tr><th>课程模块</th><th>考核方式 / 结果</th></tr></thead>
+          <tbody>
+            {% for c in courses %}
+            <tr><td class="t-strong">{{ c.name }}</td><td>{{ c.score }}</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="panel" style="margin-top: 16px;">
+  <div class="panel-head"><h2>服务边界承诺</h2></div>
+  <div class="panel-body prose">
+    <p>本人知悉并承诺：不判读检验结果、不给出用药建议、不代替患者选择治疗方案、不参与任何医疗操作、不签署医疗知情文书、不承诺诊疗效果。所有服务仅限流程辅助与本平台 SOP 范围。</p>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% import "macros.html" as m %}
+{% block title %}找陪诊师 · 安心陪诊{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>找陪诊师</h1>
+    <p class="ph-sub">查看已核验资质与档案，系统按评分、院区熟悉度与空闲度推荐。</p>
+  </div>
+</div>
+
+{% if selected_hospital %}
+<div class="notice-box">当前筛选院区：<strong>{{ selected_hospital.full_name }}</strong> · <a href="{{ url('companion_list') }}">查看全部陪诊师</a></div>
+{% endif %}
+
+<div class="card-grid" style="margin-top: 16px;">
+  {% for c in companions %}
+  <div class="entity-card">
+    <div class="ec-head">
+      {{ m.avatar(c.real_name, c.avatar_color, 44) }}
+      <div>
+        <div class="ec-title">{{ c.real_name }} <span class="badge badge-green">已核验</span></div>
+        <div class="ec-sub">{{ m.stars(c.service_rating|round|int) }} {{ c.service_rating }} · 完成 {{ c.completed_orders }} 单</div>
+      </div>
+    </div>
+    <div class="ec-meta">{% for t in c.specialties %}<span class="badge badge-orange">{{ t }}</span>{% endfor %}</div>
+    <div class="ec-desc">{{ c.bio }}</div>
+    <div class="row between" style="margin-top: 12px;">
+      <span class="muted" style="font-size: 12.5px;">距离：{{ c.distance_grade }} · 空闲度 {{ (c.idle_ratio * 100)|round|int }}%</span>
+      <a class="btn soft sm" href="{{ url('companion_detail', pk=c.id) }}">查看档案</a>
+    </div>
+  </div>
+  {% else %}
+  <div class="panel"><div class="panel-body">{{ m.empty('暂无符合条件的陪诊师') }}</div></div>
+  {% endfor %}
+</div>
+{% endblock %}

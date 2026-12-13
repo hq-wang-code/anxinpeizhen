@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% import "macros.html" as m %}
+{% block title %}服务小结 · {{ order.order_no }}{% endblock %}
+{% block content %}
+<div class="breadcrumb">
+  <a href="{{ url('work_orders') }}">我的订单</a><span class="sep">/</span>服务小结
+</div>
+<div class="page-head">
+  <div>
+    <h1>服务小结</h1>
+    <p class="ph-sub">{{ order.order_no }} · 就诊人 {{ order.patient.name if order.patient else '—' }}</p>
+  </div>
+  {{ m.status_pill(order.status, status_meta) }}
+</div>
+
+<div class="panel" style="margin-top: 12px;">
+  <div class="panel-body">
+    <form method="post" action="{{ url('work_summary', pk=order.id) }}" data-once>
+      {{ csrf_input }}
+      <div class="form-row">
+        <label><span class="req">*</span>服务小结</label>
+        <textarea class="input" name="summary" style="min-height: 110px;" placeholder="按 SOP 说明协助完成的流程；医嘱如实转述，不做任何解读或用药建议。"></textarea>
+      </div>
+      <div class="form-row">
+        <label>交接清单</label>
+        <input class="input" type="text" name="handover" placeholder="如：检验报告 2 份、处方药 1 袋，已当面交接确认">
+      </div>
+      <button class="btn primary block" type="submit">提交小结，等待用户确认</button>
+      <div class="form-hint">提交后订单进入待确认，用户确认后生成结算。</div>
+    </form>
+  </div>
+</div>
+{% endblock %}

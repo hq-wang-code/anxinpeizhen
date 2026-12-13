@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% import "macros.html" as m %}
+{% block title %}全量订单 · 安心陪诊{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>全量订单</h1>
+    <p class="ph-sub">监控订单状态与异常停留，点击进入稽查详情。</p>
+  </div>
+</div>
+
+{% include "partials/ops_nav.html" %}
+
+<form method="get" action="{{ url('ops_orders') }}" class="row" style="margin-bottom: 12px;">
+  <input class="input" style="max-width: 240px;" type="text" name="q" value="{{ keyword }}" placeholder="按订单号搜索">
+  <select class="input" name="status" style="max-width: 180px;">
+    <option value="">全部状态</option>
+    {% for code, meta in status_meta.items() %}<option value="{{ code }}" {{ 'selected' if active_status == code else '' }}>{{ meta.label }}</option>{% endfor %}
+  </select>
+  <button class="btn primary" type="submit">筛选</button>
+</form>
+
+<div class="panel">
+  <div class="panel-body tight">
+    <div class="app-table-wrap">
+      <table class="app-table">
+        <thead><tr><th>订单号</th><th>院区 / 服务</th><th>下单用户</th><th>陪诊师</th><th>金额</th><th>托管</th><th>状态</th><th></th></tr></thead>
+        <tbody>
+          {% for o in orders %}
+          <tr>
+            <td class="t-strong">{{ o.order_no }}</td>
+            <td>{{ o.hospital.campus }} · {{ o.service_type.name }}</td>
+            <td class="t-muted">{{ o.customer.display_name }}</td>
+            <td class="t-muted">{{ o.companion.real_name if o.companion else '待接单' }}</td>
+            <td>{{ o.total_amount|currency }}</td>
+            <td class="t-muted">{{ o.get_escrow_status_display() }}</td>
+            <td>{{ m.status_pill(o.status, status_meta) }}</td>
+            <td><a class="btn soft sm" href="{{ url('ops_order_detail', pk=o.id) }}">稽查</a></td>
+          </tr>
+          {% else %}
+          <tr><td colspan="8">{{ m.empty('暂无订单') }}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

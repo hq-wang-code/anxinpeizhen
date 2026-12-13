@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% import "macros.html" as m %}
+{% block title %}关于我们 · 安心陪诊{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>关于安心陪诊</h1>
+    <p class="ph-sub">生活服务类就医辅助平台，连接独自就医有困难的患者与经过核验的陪诊师。</p>
+  </div>
+  <a class="btn primary" href="{{ url('home') }}#quick">立即预约</a>
+</div>
+
+<div class="two-col" style="margin-top: 16px;">
+  <div class="panel">
+    <div class="panel-head"><h2>平台定位</h2></div>
+    <div class="panel-body prose">
+      <p>安心陪诊只解决“就医流程中的跑腿、带路、排队、传递与转述”，不进入任何医疗判断环节：</p>
+      <ul>
+        <li>协助挂号、指引科室与就诊流程；</li>
+        <li>院内带路、排队、陪同候诊；</li>
+        <li>凭处方取药、代取报告并当面交接；</li>
+        <li>如实转述医生原话，拍照留存单据；</li>
+        <li>提示风险、协助呼叫院内医护。</li>
+      </ul>
+      <p class="muted">平台不承诺诊疗效果，不实施急救处置，不签署医疗知情文书。</p>
+    </div>
+  </div>
+  <div class="panel">
+    <div class="panel-head"><h2>联系与时间</h2></div>
+    <div class="panel-body">
+      <div class="kv"><span class="k">服务热线</span><span class="v">{{ hotline }}</span></div>
+      <div class="kv"><span class="k">服务时间</span><span class="v">{{ service_hours }}</span></div>
+      <div class="kv"><span class="k">试点区域</span><span class="v">本市 2～3 家三甲医院周边</span></div>
+      <div class="kv"><span class="k">公益合作</span><span class="v">社区 / 街道 / 民政</span></div>
+      <p class="muted" style="margin-top: 12px;">如需帮助，可在订单内发起客服工单，平台将在服务时间处理。</p>
+    </div>
+  </div>
+</div>
+
+<div class="panel" style="margin-top: 16px;">
+  <div class="panel-head"><h2>服务边界与合规声明</h2></div>
+  <div class="panel-body prose">
+    <p>{{ compliance_long }}</p>
+    <h3>我们做</h3>
+    <div class="app-table-wrap">
+      <table class="app-table">
+        <thead><tr><th>平台做</th><th>平台不做</th></tr></thead>
+        <tbody>
+          <tr><td>协助挂号、指引科室与流程</td><td>不判断病情、不推荐科室以外的诊疗意见</td></tr>
+          <tr><td>带路、排队、陪同候诊</td><td>不进入任何检查、治疗、护理操作</td></tr>
+          <tr><td>凭处方取药、代取报告并当面交接</td><td>不解读检验结果、不给用药建议</td></tr>
+          <tr><td>如实转述医生原话、拍照留存单据</td><td>不代替患者选择治疗方案或签署知情文书</td></tr>
+          <tr><td>提示风险、协助呼叫院内医护</td><td>不承诺诊疗效果，不实施急救处置</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <h3 style="margin-top: 18px;">相关协议</h3>
+    <ul>
+      {% for a in agreements %}<li>{{ a.title }} <span class="muted">{{ a.version }}</span></li>{% endfor %}
+    </ul>
+  </div>
+</div>
+{% endblock %}

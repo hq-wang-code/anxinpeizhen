@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% import "macros.html" as m %}
+{% block title %}选择院区 · 安心陪诊{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>选择院区</h1>
+    <p class="ph-sub">平均等待时长为平台历史订单口径，非医院官方数据。</p>
+  </div>
+</div>
+
+<form method="get" action="{{ url('hospital_list') }}" class="row" style="margin: 12px 0 16px;">
+  <input class="input" style="max-width: 320px;" type="text" name="q" value="{{ keyword }}" placeholder="搜索医院或院区名称">
+  <button class="btn primary" type="submit">搜索</button>
+  {% if keyword %}<a class="btn ghost" href="{{ url('hospital_list') }}">清除</a>{% endif %}
+</form>
+
+<div class="panel">
+  <div class="panel-body tight">
+    <div class="app-table-wrap">
+      <table class="app-table">
+        <thead><tr><th>院区</th><th>地址</th><th>科室分布</th><th>平均等待</th><th>距离</th><th></th></tr></thead>
+        <tbody>
+          {% for h in hospitals %}
+          <tr>
+            <td class="t-strong">{{ h.cover_emoji }} {{ h.full_name }}</td>
+            <td class="t-muted">{{ h.address }}</td>
+            <td class="t-muted">{{ h.departments|join('、') }}</td>
+            <td>约 {{ h.avg_wait_minutes }} 分钟</td>
+            <td>{{ h.distance_grade }}</td>
+            <td><a class="btn soft sm" href="{{ url('hospital_detail', pk=h.id) }}">查看详情</a></td>
+          </tr>
+          {% else %}
+          <tr><td colspan="6">{{ m.empty('未找到匹配的院区') }}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

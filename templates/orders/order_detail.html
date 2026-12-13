@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+{% import "macros.html" as m %}
+{% block title %}订单详情 · {{ order.order_no }}{% endblock %}
+{% block content %}
+<div class="breadcrumb">
+  <a href="{{ url('home') }}">首页</a><span class="sep">/</span>
+  <a href="{{ url('order_list') }}">我的订单</a><span class="sep">/</span>{{ order.order_no }}
+</div>
+
+<div class="page-head">
+  <div>
+    <h1>订单详情</h1>
+    <p class="ph-sub">{{ order.order_no }} · 创建于 {{ order.created_at.strftime('%Y-%m-%d %H:%M') }}</p>
+  </div>
+  {{ m.status_pill(order.status, status_meta) }}
+</div>
+
+<div class="status-flow" style="margin: 10px 0 18px;">
+  {% for step in order.status_flow %}
+  <span class="sf-step {{ 'done' if step.done else '' }}">{{ step.label }}</span>
+  {% if not loop.last %}<span class="sf-sep">→</span>{% endif %}
+  {% endfor %}
+  {% if order.status == 'cancelled' %}<span class="sf-sep">·</span><span class="status-pill status-cancelled">已取消</span>{% endif %}
+  {% if order.status == 'complaining' %}<span class="sf-sep">·</span><span class="status-pill status-complaining">投诉中</span>{% endif %}
+</div>
+
+<div class="home-layout">
+  <div class="home-main">
+    <div class="panel">
+      <div class="panel-head"><h2>预约信息</h2></div>
+      <div class="panel-body">
+        <div class="kv"><span class="k">院区</span><span class="v">{{ order.hospital.full_name }}</span></div>
+        <div class="kv"><span class="k">服务类型</span><span class="v">{{ order.service_type.name }}</span></div>
+        <div class="kv"><span class="k">就诊人</span><span class="v">{{ order.patient.name if order.patient else '—' }}</span></div>
+        <div class="kv"><span class="k">就诊日期</span><span class="v">{{ order.service_date }} {{ order.period_label }}</span></div>
+        <div class="kv"><span class="k">陪诊师</span><span class="v">{{ order.companion.real_name if order.companion else '待接单' }}</span></div>
+        <div class="kv"><span class="k">特殊情况</span><span class="v">{{ order.special_notes or '—' }}</span></div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head"><h2>服务时间轴</h2><span class="panel-sub">时间 · 操作人 · 凭证全程留痕</span></div>
+      <div class="panel-body">
+        <ul class="timeline">
+          {% for n in nodes %}
+          <li>
+            <div class="tl-time">{{ n.created_at.strftime('%Y-%m-%d %H:%M') }}</div>
+            <div class="tl-title">{{ n.title }}</div>
+            <div class="tl-meta">{% if n.operator %}操作人：{{ n.operator }}{% endif %}{% if n.location %} · 地点：{{ n.location }}{% endif %}</div>
+            {% if n.evidence %}<div class="tl-evidence">凭证：{{ n.evidence }}</div>{% endif %}
+            {% if n.note %}<div class="tl-meta" style="margin-top: 4px;">{{ n.note }}</div>{% endif %}
+          </li>
+          {% else %}
+          <li>{{ m.empty('暂无节点记录') }}</li>
+          {% endfor %}
+        </ul>
+      </div>
+    </div>
+
+    {% if order.status in ['completed', 'complaining'] and order.review %}
+    <div class="panel">
+      <div class="panel-head"><h2>我的评价</h2>{{ m.stars(order.review.score) }}</div>
+      <div class="panel-body">
+        <div class="row" style="margin-bottom: 6px;">{% for t in order.review.tags %}<span class="badge badge-orange">{{ t }}</span>{% endfor %}</div>
+        <p class="ink-2">{{ order.review.content or '未填写文字评价' }}</p>
+      </div>
+    </div>
+    {% endif %}
+  </div>
+
+  <aside class="home-aside">
+    <div class="panel">
+      <div class="panel-head"><h3>费用明细</h3></div>
+      <div class="panel-body">
+        <div class="fee-row"><span>服务费</span><span class="fee-amt">{{ order.service_fee|currency }}</span></div>
+        <div class="fee-row"><span>意外险</span><span class="fee-amt">{{ order.insurance_fee|currency }}</span></div>
+        <div class="fee-row"><span>院内代缴预算</span><span class="fee-amt">{{ order.agency_fee|currency }}</span></div>
+        <div class="fee-row total"><span>合计</span><span class="fee-amt">{{ order.total_amount|currency }}</span></div>
+        <div class="kv" style="margin-top: 8px;"><span class="k">托管状态</span><span class="v">{{ order.get_escrow_status_display() }}</span></div>
+
+        {% if order.status in ['pending', 'accepted'] %}
+        <form method="post" action="{{ url('order_cancel', pk=order.id) }}" data-once style="margin-top: 12px;">
+          {{ csrf_input }}
+          <input type="hidden" name="reason" value="用户取消">
+          <button class="btn ghost block sm" type="submit">取消订单并退款</button>
+        </form>
+        {% endif %}
+        {% if order.status == 'pending_confirm' %}
+        <div class="notice-box" style="margin-top: 12px;">服务已完成，请确认履约以便结算给陪诊师。确认后可评价。</div>
+        <form method="post" action="{{ url('order_confirm', pk=order.id) }}" data-once style="margin-top: 8px;">
+          {{ csrf_input }}
+          <button class="btn primary block sm" type="submit">确认履约完成</button>
+        </form>
+        {% endif %}
+        {% if order.status in ['completed', 'pending_confirm', 'complaining'] %}
+        <a class="btn primary block sm" style="margin-top: 12px;" href="{{ url('order_review', pk=order.id) }}">评价与投诉</a>
+        {% endif %}
+      </div>
+    </div>
+    <div class="panel side-widget">
+      <div class="panel-head"><h3>客服</h3></div>
+      <div class="panel-body">
+        <p class="muted">服务热线 {{ hotline }}</p>
+        <p class="muted">{{ service_hours }}</p>
+      </div>
+    </div>
+  </aside>
+</div>
+{% endblock %}

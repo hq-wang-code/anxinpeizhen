@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% import "macros.html" as m %}
+{% block title %}个人中心 · 安心陪诊{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>个人中心</h1>
+    <p class="ph-sub">{{ user.display_name }} · {{ user.role_label }} · 实名{% if user.realname_verified %}已核验{% else %}待核验{% endif %}</p>
+  </div>
+  <a class="btn primary" href="{{ url('home') }}#quick">新建预约</a>
+</div>
+
+<div class="two-col" style="margin-top: 16px;">
+  <div class="stack">
+    <div class="panel">
+      <div class="panel-head"><h2>就诊人</h2><a class="panel-link" href="{{ url('home') }}#quick">新增预约时登记</a></div>
+      <div class="panel-body tight">
+        <div class="app-table-wrap">
+          <table class="app-table">
+            <thead><tr><th>姓名</th><th>年龄</th><th>联系电话</th><th>特殊情况</th></tr></thead>
+            <tbody>
+              {% for p in patients %}
+              <tr>
+                <td class="t-strong">{{ p.name }}</td>
+                <td>{{ p.age }}</td>
+                <td class="t-muted">{{ p.phone or '—' }}</td>
+                <td class="t-muted">{{ p.special_notes or '—' }}</td>
+              </tr>
+              {% else %}
+              <tr><td colspan="4">{{ m.empty('暂无就诊人，可在下单时添加') }}</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head"><h2>我的订单</h2><a class="panel-link" href="{{ url('order_list') }}">全部订单 →</a></div>
+      <div class="panel-body tight">
+        <div class="app-table-wrap">
+          <table class="app-table">
+            <thead><tr><th>订单号</th><th>院区 / 服务</th><th>就诊日期</th><th>状态</th></tr></thead>
+            <tbody>
+              {% for o in orders %}
+              <tr>
+                <td class="t-strong"><a href="{{ url('order_detail', pk=o.id) }}">{{ o.order_no }}</a></td>
+                <td>{{ o.hospital.campus }} · {{ o.service_type.name }}</td>
+                <td>{{ o.service_date }} {{ o.period_label }}</td>
+                <td>{{ m.status_pill(o.status, status_meta) }}</td>
+              </tr>
+              {% else %}
+              <tr><td colspan="4">{{ m.empty('暂无订单') }}</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="stack">
+    <div class="panel">
+      <div class="panel-head"><h2>协议与边界说明</h2></div>
+      <div class="panel-body">
+        <ul class="list-clean">
+          {% for a in agreements %}
+          <li>{{ a.title }} <span class="muted">{{ a.version }}</span>{% if a.is_boundary %} <span class="badge badge-orange">边界</span>{% endif %}</li>
+          {% endfor %}
+        </ul>
+        <p class="muted" style="margin-top: 10px;">{{ compliance_short }}</p>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="panel-head"><h2>客服</h2></div>
+      <div class="panel-body">
+        <div class="kv"><span class="k">服务热线</span><span class="v">{{ hotline }}</span></div>
+        <div class="kv"><span class="k">服务时间</span><span class="v">{{ service_hours }}</span></div>
+        <a class="btn ghost block sm" style="margin-top: 10px;" href="{{ url('about') }}">查看帮助与合规</a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

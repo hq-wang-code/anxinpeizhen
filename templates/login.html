@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}登录 · 安心陪诊{% endblock %}
+{% block content %}
+<div style="max-width: 420px; margin: 36px auto;">
+  <div class="page-head" style="padding-top: 0;">
+    <div>
+      <h1 style="font-size: 20px;">登录安心陪诊</h1>
+      <p class="ph-sub">三类角色共用一个登录入口，登录后进入对应端。</p>
+    </div>
+  </div>
+  <div class="panel">
+    <div class="panel-body">
+      <form method="post" action="{{ url('login') }}" data-once>
+        {{ csrf_input }}
+        <div class="form-row">
+          <label><span class="req">*</span>账号</label>
+          <input class="input" type="text" name="username" placeholder="请输入账号" autocomplete="username" required>
+        </div>
+        <div class="form-row">
+          <label><span class="req">*</span>密码</label>
+          <input class="input" type="password" name="password" placeholder="请输入密码" autocomplete="current-password" required>
+        </div>
+        <button class="btn primary block" type="submit">登录</button>
+      </form>
+      <p style="text-align: center; margin-top: 12px; font-size: 13px; color: #8A94A3;">还没有账号？<a href="{{ url('register') }}" style="color: #C65F38;">立即注册</a></p>
+    </div>
+  </div>
+
+  <div class="panel" style="margin-top: 16px;">
+    <div class="panel-head"><h3>体验账号（评审用）</h3><span class="panel-sub">一键体验三端</span></div>
+    <div class="panel-body">
+      <form method="post" action="{{ url('login') }}" data-once style="margin-bottom: 8px;">
+        {{ csrf_input }}
+        <input type="hidden" name="username" value="user_demo">
+        <input type="hidden" name="password" value="123456">
+        <button class="demo-card" type="submit"><span><span class="dc-name">就诊用户</span><span class="dc-role"> user_demo / 123456</span></span><span class="badge badge-orange">进入</span></button>
+      </form>
+      <form method="post" action="{{ url('login') }}" data-once style="margin-bottom: 8px;">
+        {{ csrf_input }}
+        <input type="hidden" name="username" value="companion_demo">
+        <input type="hidden" name="password" value="123456">
+        <button class="demo-card" type="submit"><span><span class="dc-name">陪诊师</span><span class="dc-role"> companion_demo / 123456</span></span><span class="badge badge-blue">进入</span></button>
+      </form>
+      <form method="post" action="{{ url('login') }}" data-once>
+        {{ csrf_input }}
+        <input type="hidden" name="username" value="admin_demo">
+        <input type="hidden" name="password" value="admin123">
+        <button class="demo-card" type="submit"><span><span class="dc-name">运营管理员</span><span class="dc-role"> admin_demo / admin123</span></span><span class="badge badge-gray">进入</span></button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

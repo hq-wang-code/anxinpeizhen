@@ -1,0 +1,8 @@
+# 安心陪诊平台运行依赖
+Django>=5.0,<5.1
+Jinja2>=3.1
+gunicorn>=21
+
+# MySQL 8 可选驱动（仅 DB_BACKEND=mysql 时需要，二选一；默认 SQLite 无需安装）
+# PyMySQL>=1.1
+# mysqlclient>=2.2

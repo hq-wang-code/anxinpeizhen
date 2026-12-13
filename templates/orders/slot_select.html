@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% import "macros.html" as m %}
+{% block title %}选择档期 · {{ hospital.full_name }}{% endblock %}
+{% block content %}
+<div class="breadcrumb">
+  <a href="{{ url('home') }}">首页</a><span class="sep">/</span>
+  <a href="{{ url('hospital_list') }}">选择院区</a><span class="sep">/</span>
+  <a href="{{ url('hospital_detail', pk=hospital.id) }}">{{ hospital.full_name }}</a><span class="sep">/</span>选择档期
+</div>
+
+<div class="page-head">
+  <div>
+    <h1>{{ hospital.full_name }} · 选择档期</h1>
+    <p class="ph-sub">选择服务类型与可预约时段，下一步确认费用并支付。</p>
+  </div>
+</div>
+
+<div class="panel" style="margin-top: 14px;">
+  <div class="panel-head"><h2>服务类型</h2></div>
+  <div class="panel-body">
+    <div class="pill-nav" style="margin: 0;">
+      {% for s in services %}
+      <a href="{{ url('slot_select', hospital_id=hospital.id) }}?service={{ s.id }}" class="{{ 'active' if service and service.id == s.id else '' }}">
+        {{ s.name }} · {{ s.base_price|currency }}
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+
+<div class="panel" style="margin-top: 16px;">
+  <div class="panel-head"><h2>可预约时段</h2><span class="panel-sub">剩余名额实时可见</span></div>
+  <div class="panel-body tight">
+    <div class="app-table-wrap">
+      <table class="app-table">
+        <thead><tr><th>日期</th><th>时段</th><th>剩余名额</th><th>标识</th><th></th></tr></thead>
+        <tbody>
+          {% for s in slots %}
+          <tr>
+            <td class="t-strong">{{ s.date }}</td>
+            <td>{{ s.period_label }}</td>
+            <td>{{ s.remaining }} / {{ s.total_quota }}</td>
+            <td>{% if s.urgent %}<span class="badge badge-amber">加急</span>{% else %}<span class="badge badge-gray">常规</span>{% endif %}</td>
+            <td>
+              {% if service and s.remaining > 0 %}
+              <a class="btn primary sm" href="{{ url('checkout') }}?hospital={{ hospital.id }}&service={{ service.id }}&date={{ s.date }}&period={{ s.period }}">选此档去下单</a>
+              {% else %}
+              <span class="muted">{{ '名额已满' if s.remaining <= 0 else '请先选服务' }}</span>
+              {% endif %}
+            </td>
+          </tr>
+          {% else %}
+          <tr><td colspan="5">{{ m.empty('近期暂无可预约时段') }}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<div class="panel" style="margin-top: 16px;">
+  <div class="panel-head"><h2>推荐陪诊师</h2><span class="panel-sub">接单大厅中由陪诊师接单，接单后解锁就诊人信息</span></div>
+  <div class="panel-body">
+    <div class="card-grid">
+      {% for c in companions %}
+      <a class="entity-card" href="{{ url('companion_detail', pk=c.id) }}">
+        <div class="ec-head">
+          {{ m.avatar(c.real_name, c.avatar_color, 40) }}
+          <div><div class="ec-title">{{ c.real_name }}</div><div class="ec-sub">{{ m.stars(c.service_rating|round|int) }} {{ c.service_rating }}</div></div>
+        </div>
+        <div class="ec-meta">{% for t in c.specialties %}<span class="badge badge-orange">{{ t }}</span>{% endfor %}</div>
+      </a>
+      {% else %}
+      <p class="muted">暂无推荐陪诊师。</p>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}

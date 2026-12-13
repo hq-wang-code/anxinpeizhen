@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <title>qa</title>
+  <style>html,body{margin:0}iframe{border:0;display:block;width:100%;height:640px}</style>
+</head>
+<body>
+  <iframe id="f"></iframe>
+  <div id="out">pending</div>
+  <script>
+    (function () {
+      var params = new URLSearchParams(location.search);
+      var p = params.get("p") || "/";
+      var f = document.getElementById("f");
+      f.onload = function () {
+        try {
+          var d = f.contentDocument;
+          var se = d.documentElement;
+          var sw = se.scrollWidth;
+          var cw = se.clientWidth;
+          var over = sw > cw + 1;
+          var msg = "RESULT|" + p + "|sw=" + sw + "|cw=" + cw + "|overflow=" + over;
+          document.title = msg;
+          document.getElementById("out").textContent = msg;
+        } catch (e) {
+          document.title = "RESULT|err|" + e.message;
+        }
+      };
+      f.src = p;
+    })();
+  </script>
+</body>
+</html>

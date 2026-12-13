@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% import "macros.html" as m %}
+{% block title %}操作日志 · 安心陪诊{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>操作日志</h1>
+    <p class="ph-sub">全链路留痕：时间 + 动作 + 责任人 + 对象。</p>
+  </div>
+</div>
+
+{% include "partials/ops_nav.html" %}
+
+<div class="panel">
+  <div class="panel-body tight">
+    <div class="app-table-wrap">
+      <table class="app-table">
+        <thead><tr><th>时间</th><th>责任人</th><th>动作</th><th>对象</th><th>详情</th></tr></thead>
+        <tbody>
+          {% for log in logs %}
+          <tr>
+            <td class="t-muted">{{ log.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+            <td class="t-strong">{{ log.actor }}</td>
+            <td>{{ log.action }}</td>
+            <td class="t-muted">{{ log.target }}</td>
+            <td class="t-muted">{{ log.detail }}</td>
+          </tr>
+          {% else %}
+          <tr><td colspan="5">{{ m.empty('暂无操作日志') }}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

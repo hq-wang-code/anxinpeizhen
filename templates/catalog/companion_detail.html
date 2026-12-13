@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% import "macros.html" as m %}
+{% block title %}{{ companion.real_name }} · 陪诊师档案{% endblock %}
+{% block content %}
+<div class="breadcrumb">
+  <a href="{{ url('home') }}">首页</a><span class="sep">/</span>
+  <a href="{{ url('companion_list') }}">找陪诊师</a><span class="sep">/</span>{{ companion.real_name }}
+</div>
+
+<div class="two-col" style="margin-top: 12px;">
+  <div class="panel">
+    <div class="panel-head"><h2>{{ companion.real_name }}</h2><span class="badge badge-green">资质已核验</span></div>
+    <div class="panel-body">
+      <div class="row" style="margin-bottom: 12px;">
+        {{ m.avatar(companion.real_name, companion.avatar_color, 56) }}
+        <div>
+          <div style="font-weight: 700; font-size: 16px;">{{ m.stars(companion.service_rating|round|int) }} {{ companion.service_rating }}</div>
+          <div class="muted">完成 {{ companion.completed_orders }} 单 · 距离 {{ companion.distance_grade }}</div>
+        </div>
+      </div>
+      <div class="kv"><span class="k">培训成绩</span><span class="v">{{ companion.train_score }} 分</span></div>
+      <div class="kv"><span class="k">可服务时段</span><span class="v">{{ companion.available_periods|join('、') }}</span></div>
+      <div class="kv"><span class="k">熟悉院区</span><span class="v">{% for h in familiar %}{{ h.campus }}{% if not loop.last %}、{% endif %}{% endfor %}</span></div>
+      <div class="kv"><span class="k">专长</span><span class="v">{{ companion.specialties|join('、') }}</span></div>
+      <p class="muted" style="margin-top: 12px;">{{ companion.bio }}</p>
+      <a class="btn primary block" style="margin-top: 12px;" href="{{ url('hospital_list') }}">选择院区并预约该陪诊师</a>
+    </div>
+  </div>
+
+  <div class="stack">
+    <div class="panel">
+      <div class="panel-head"><h2>资质与承诺</h2></div>
+      <div class="panel-body tight">
+        <div class="app-table-wrap">
+          <table class="app-table">
+            <thead><tr><th>资质项</th><th>状态</th><th>说明</th></tr></thead>
+            <tbody>
+              {% for c in companion.cert_labels %}
+              <tr>
+                <td class="t-strong">{{ c.name }}</td>
+                <td>
+                  {% if c.status in ['已核验', '有效', '已通过', '已签署'] %}<span class="badge badge-green">{{ c.status }}</span>
+                  {% elif c.status == '已过期' %}<span class="badge badge-amber">{{ c.status }}</span>
+                  {% else %}<span class="badge badge-gray">{{ c.status }}</span>{% endif %}
+                </td>
+                <td class="t-muted">{{ c.extra }}</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head"><h2>近 90 天评价</h2></div>
+      <div class="panel-body">
+        {% for r in reviews %}
+        <div class="review-mini">
+          <div class="rm-head"><span>{{ r.order.customer.display_name }}</span>{{ m.stars(r.score) }}</div>
+          <div class="rm-body">{{ r.content }}</div>
+        </div>
+        {% else %}
+        <p class="muted">暂无公开评价。</p>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

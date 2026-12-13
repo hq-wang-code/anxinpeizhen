@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% import "macros.html" as m %}
+{% block title %}服务与价格 · 安心陪诊{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>服务与价格</h1>
+    <p class="ph-sub">价格由平台公示，下单页逐项列出服务费、可选意外险与院内代缴预算。</p>
+  </div>
+  <a class="btn primary" href="{{ url('home') }}#quick">立即预约</a>
+</div>
+
+<div class="panel" style="margin-top: 16px;">
+  <div class="panel-head"><h2>服务类型与参考价格</h2><span class="panel-sub">参考价格，试点期按本地试点校准</span></div>
+  <div class="panel-body tight">
+    <div class="app-table-wrap">
+      <table class="app-table">
+        <thead><tr><th>服务类型</th><th>服务时长</th><th>参考价格</th><th>包含内容</th><th></th></tr></thead>
+        <tbody>
+          {% for s in services %}
+          <tr>
+            <td class="t-strong">{{ s.name }}{% if s.is_welfare %} <span class="badge badge-green">公益</span>{% endif %}</td>
+            <td>{{ s.duration_desc }}</td>
+            <td>{{ s.base_price|currency }}{% if s.is_welfare %}<span class="t-muted"> · 社区核验</span>{% endif %}</td>
+            <td class="t-muted">{{ s.includes|join('、') }}</td>
+            <td><a class="btn soft sm" href="{{ url('hospital_list') }}">去预约</a></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<div class="two-col" style="margin-top: 16px;">
+  <div class="panel">
+    <div class="panel-head"><h2>费用如何构成</h2></div>
+    <div class="panel-body prose">
+      <ul>
+        <li><strong>服务费</strong>：按服务类型与时长计价，下单前可见；</li>
+        <li><strong>可选短期意外险</strong>：按单投保，自愿勾选；</li>
+        <li><strong>院内代缴预算</strong>：挂号费、检查费等由用户自行向医院缴纳，平台不代收、不加价。</li>
+      </ul>
+      <p class="muted">资金先进入平台托管，服务经确认后按约定结算给陪诊师。</p>
+    </div>
+  </div>
+  <div class="panel" id="redline">
+    <div class="panel-head"><h2>红线禁止清单</h2></div>
+    <div class="panel-body prose">
+      <div class="app-table-wrap">
+        <table class="app-table">
+          <thead><tr><th>禁止事项</th><th>合规替代表述</th></tr></thead>
+          <tbody>
+            <tr><td>判读检验结果</td><td>“报告结果需要医生为您解读，我帮您把报告取好”</td></tr>
+            <tr><td>给出用药建议</td><td>“用药请以医生和药师的说明为准”</td></tr>
+            <tr><td>代替选择治疗方案</td><td>“您可以和家人、医生一起商量后再决定”</td></tr>
+            <tr><td>参与任何医疗操作</td><td>“这类操作需要院内医护人员完成”</td></tr>
+            <tr><td>签署医疗知情文书</td><td>“这份文书需要患者本人或授权家属签署”</td></tr>
+            <tr><td>承诺诊疗效果</td><td>“我只能保证流程上的协助到位”</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="panel" style="margin-top: 16px;">
+  <div class="panel-head"><h2>单次服务标准流程（SOP）</h2></div>
+  <div class="panel-body">
+    <div class="steps" style="grid-template-columns: repeat(4, 1fr); gap: 14px;">
+      <div class="step"><span class="step-no">1</span><div><div class="step-title">诊前提醒</div><div class="step-desc">确认时间、院区、科室与特殊情况。</div></div></div>
+      <div class="step"><span class="step-no">2</span><div><div class="step-title">到院打卡</div><div class="step-desc">提前 30 分钟到院，核对就诊人与证件。</div></div></div>
+      <div class="step"><span class="step-no">3</span><div><div class="step-title">就诊陪同</div><div class="step-desc">挂号、候诊、检查逐项打卡留痕。</div></div></div>
+      <div class="step"><span class="step-no">4</span><div><div class="step-title">取报告取药</div><div class="step-desc">按清单当面交接，拍照留存。</div></div></div>
+      <div class="step"><span class="step-no">5</span><div><div class="step-title">服务小结</div><div class="step-desc">填写小结并上传必要凭证。</div></div></div>
+      <div class="step"><span class="step-no">6</span><div><div class="step-title">用户确认</div><div class="step-desc">24 小时内确认履约并评价。</div></div></div>
+      <div class="step"><span class="step-no">7</span><div><div class="step-title">平台结算</div><div class="step-desc">确认后按比例结算给陪诊师。</div></div></div>
+      <div class="step"><span class="step-no">8</span><div><div class="step-title">投诉窗口</div><div class="step-desc">结束后 3 日内开放投诉与复核。</div></div></div>
+    </div>
+  </div>
+</div>
+
+{% if boundary %}
+<div class="panel" style="margin-top: 16px;">
+  <div class="panel-head"><h2>服务边界承诺</h2><span class="panel-sub">{{ boundary.version }}</span></div>
+  <div class="panel-body prose"><p>{{ boundary.content }}</p></div>
+</div>
+{% endif %}
+{% endblock %}

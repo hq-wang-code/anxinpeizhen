@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% import "macros.html" as m %}
+{% block title %}稽查详情 · {{ order.order_no }}{% endblock %}
+{% block content %}
+<div class="breadcrumb">
+  <a href="{{ url('ops_orders') }}">全量订单</a><span class="sep">/</span>{{ order.order_no }}
+</div>
+<div class="page-head">
+  <div>
+    <h1>稽查详情</h1>
+    <p class="ph-sub">{{ order.order_no }} · {{ order.created_at.strftime('%Y-%m-%d %H:%M') }}</p>
+  </div>
+  {{ m.status_pill(order.status, status_meta) }}
+</div>
+
+{% include "partials/ops_nav.html" %}
+
+<div class="two-col">
+  <div class="stack">
+    <div class="panel">
+      <div class="panel-head"><h2>订单信息</h2></div>
+      <div class="panel-body">
+        <div class="kv"><span class="k">院区</span><span class="v">{{ order.hospital.full_name }}</span></div>
+        <div class="kv"><span class="k">服务</span><span class="v">{{ order.service_type.name }}</span></div>
+        <div class="kv"><span class="k">下单用户</span><span class="v">{{ order.customer.display_name }}</span></div>
+        <div class="kv"><span class="k">就诊人</span><span class="v">{{ order.patient.name if order.patient else '—' }}</span></div>
+        <div class="kv"><span class="k">陪诊师</span><span class="v">{{ order.companion.real_name if order.companion else '待接单' }}</span></div>
+        <div class="kv"><span class="k">就诊日期</span><span class="v">{{ order.service_date }} {{ order.period_label }}</span></div>
+        <div class="kv"><span class="k">金额 / 托管</span><span class="v">{{ order.total_amount|currency }} · {{ order.get_escrow_status_display() }}</span></div>
+        <div class="kv"><span class="k">风险等级</span><span class="v">{{ '高' if order.risk_level == 'high' else '常规' }}{% if order.risk_flags %}（{{ order.risk_flags|join('、') }}）{% endif %}</span></div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head"><h2>状态机时间轴</h2><span class="panel-sub">时间 + 动作 + 责任人</span></div>
+      <div class="panel-body">
+        <ul class="timeline">
+          {% for n in nodes %}
+          <li>
+            <div class="tl-time">{{ n.created_at.strftime('%m-%d %H:%M') }}</div>
+            <div class="tl-title">{{ n.title }}</div>
+            <div class="tl-meta">{% if n.operator %}责任人：{{ n.operator }}{% endif %}{% if n.location %} · {{ n.location }}{% endif %}</div>
+            {% if n.evidence %}<div class="tl-evidence">{{ n.evidence }}</div>{% endif %}
+          </li>
+          {% else %}
+          <li>{{ m.empty('暂无节点') }}</li>
+          {% endfor %}
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="stack">
+    <div class="panel">
+      <div class="panel-head"><h2>匹配理由</h2></div>
+      <div class="panel-body">
+        {% for log in match_logs %}
+        <div class="match-item">
+          <div class="mi-head"><span>{{ log.companion.real_name }}</span><span class="mi-score">{{ log.total_score }}</span></div>
+          <div class="muted" style="font-size: 12.5px;">{{ log.reason }}</div>
+          {% for name, f in log.factors.items() %}
+          <div class="factor-row"><span class="fr-name">{{ name }}</span><span class="fr-bar"><span style="width: {{ f.score }}%;"></span></span><span>{{ f.score }} · 权重{{ f.weight }}%</span></div>
+          {% endfor %}
+        </div>
+        {% else %}
+        <p class="muted">无匹配打分记录。</p>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head"><h2>风险工单</h2></div>
+      <div class="panel-body">
+        {% for t in risk_tickets %}
+        <div class="kv"><span class="k">{{ t.rule }}</span><span class="v">{{ t.get_status_display() }}</span></div>
+        <p class="muted" style="font-size: 12.5px;">{{ t.trigger_reason }}</p>
+        {% else %}<p class="muted">无风险工单。</p>{% endfor %}
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head"><h2>投诉</h2></div>
+      <div class="panel-body">
+        {% for c in complaints %}
+        <div class="kv"><span class="k">{{ c.type }}</span><span class="v">{{ c.get_status_display() }}</span></div>
+        <p class="muted" style="font-size: 12.5px;">{{ c.evidence }}</p>
+        {% else %}<p class="muted">无投诉记录。</p>{% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

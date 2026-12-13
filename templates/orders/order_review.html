@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% import "macros.html" as m %}
+{% block title %}评价与投诉 · {{ order.order_no }}{% endblock %}
+{% block content %}
+<div class="breadcrumb">
+  <a href="{{ url('order_list') }}">我的订单</a><span class="sep">/</span>
+  <a href="{{ url('order_detail', pk=order.id) }}">{{ order.order_no }}</a><span class="sep">/</span>评价与投诉
+</div>
+<div class="page-head">
+  <div>
+    <h1>评价与投诉</h1>
+    <p class="ph-sub">{{ order.hospital.campus }} · {{ order.service_type.name }}</p>
+  </div>
+</div>
+
+<form method="post" action="{{ url('order_review', pk=order.id) }}" data-once style="margin-top: 12px;">
+  {{ csrf_input }}
+  <div class="two-col">
+    <div class="panel">
+      <div class="panel-head"><h2>服务评价</h2><span class="panel-sub">评价区不出现病情描述与处方内容</span></div>
+      <div class="panel-body">
+        <div class="form-row">
+          <label>评分</label>
+          <select class="input" name="score">
+            <option value="5">5 星 · 非常满意</option>
+            <option value="4">4 星 · 满意</option>
+            <option value="3">3 星 · 一般</option>
+            <option value="2">2 星 · 不满意</option>
+            <option value="1">1 星 · 很差</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <label>标签</label>
+          <div class="row" style="gap: 14px;">
+            <label class="check-line"><input type="checkbox" name="tags" value="准时"> 准时</label>
+            <label class="check-line"><input type="checkbox" name="tags" value="耐心细致"> 耐心细致</label>
+            <label class="check-line"><input type="checkbox" name="tags" value="转述清晰"> 转述清晰</label>
+            <label class="check-line"><input type="checkbox" name="tags" value="路线熟悉"> 路线熟悉</label>
+          </div>
+        </div>
+        <div class="form-row">
+          <label>文字评价</label>
+          <textarea class="input" name="content" placeholder="请描述流程协助是否到位（请勿填写病情与用药内容）"></textarea>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head"><h2>投诉（可选）</h2><span class="panel-sub">异常将进入平台复核</span></div>
+      <div class="panel-body">
+        <div class="form-row">
+          <label>投诉类型</label>
+          <select class="input" name="complaint_type">
+            <option value="">不投诉</option>
+            <option value="服务范围争议">服务范围争议</option>
+            <option value="迟到或爽约">迟到或爽约</option>
+            <option value="费用争议">费用争议</option>
+            <option value="隐私与单据">隐私与单据</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <label>证据/描述</label>
+          <textarea class="input" name="complaint_evidence" placeholder="请描述具体情况，便于平台调取打卡与沟通记录判定"></textarea>
+        </div>
+        <button class="btn primary block" type="submit">提交评价 / 投诉</button>
+      </div>
+    </div>
+  </div>
+</form>
+{% endblock %}

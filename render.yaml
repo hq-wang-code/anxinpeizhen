@@ -1,0 +1,31 @@
+services:
+  - type: web
+    name: anxinpeizhen
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /login/
+    autoDeployTrigger: commit
+    envVars:
+      # Render 默认注入 PORT=10000；这里显式对齐 Dockerfile 的 EXPOSE 8000，
+      # gunicorn.conf.py 会绑定 0.0.0.0:$PORT，避免端口探测不一致。
+      - key: PORT
+        value: "8000"
+      - key: DJANGO_SETTINGS_MODULE
+        value: config.settings.prod
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
+      - key: DJANGO_ALLOWED_HOSTS
+        value: "*"
+      - key: SERVE_STATIC
+        value: "1"
+      - key: DJANGO_DEBUG
+        value: "0"
+      - key: DB_BACKEND
+        value: sqlite
+      - key: WEB_WORKERS
+        value: "2"
+      - key: COMMISSION_RATE
+        value: "0.18"
+      - key: WELFARE_FUND_RATE
+        value: "0.02"

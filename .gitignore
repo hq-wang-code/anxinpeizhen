@@ -1,0 +1,26 @@
+# Python / Django
+__pycache__/
+*.py[cod]
+*.pyo
+.venv/
+venv/
+.env
+db.sqlite3
+db.sqlite3-journal
+staticfiles/
+media/
+data/
+dist/
+build/
+*.egg-info/
+
+# 打包 / 编辑器 / 系统
+*.zip
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# 本地生成物（保留 README 与模板，排除离线导出）
+offline/
+docs/_build/
